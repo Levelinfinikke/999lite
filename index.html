@@ -605,7 +605,10 @@ const rvClip=(n,mode,a,b)=>({p:[mode==='range'?{tok:n,mode:'range',a,b}:{tok:n,m
 const LEDSRC={"battle_amon_3":"실기","battle_amon_win_3":"실기","battle_kakuza_1":"실기","battle_kakuza_lose_1":"실기","battle_kakuza_win_2":"화면 추정","battle_mother_lose_4":"실기","battle_mother_strong_win_8":"72초까지 실기, 뒤는 화면 추정","battle_nishio_lose_4":"실기","battle_nishio_strong_win_4":"앞 일부 실기, 나머지 화면 추정","battle_nishio_weak_4":"실기","battle_scrapper_lose_4":"화면 추정","battle_scrapper_revival_2":"실기","battle_scrapper_strong_lose_4":"실기","battle_scrapper_strong_win_4":"실기","battle_scrapper_weak_4":"실기(37~42초만 화면 추정)","battle_tsukiyama_strong_lose_4":"실기","battle_tsukiyama_strong_win_4":"화면 추정","battle_tsukiyama_weak_lose_2":"화면 추정","bonus":"실기","bonus7500":"실기","charge":"실기","climax_yamori_lose_2":"실기","climax_yamori_win":"화면 추정","direct7500":"실기","judge_ayato_body":"샤치 실기 표를 옮김","judge_break_body":"실기","judge_break_win":"화면 추정","judge_ready":"실기","judge_select":"샤치 실기 표를 옮김","judge_shachi_body":"실기","judge_shiro_body":"샤치 실기 표를 옮김","judge_tail_lose":"실기","judge_tail_win":"실기","judge_yamori_body":"샤치 실기 표를 옮김","pre_button":"화면 추정","pre_cafe":"화면 추정","pre_hand":"실기","pre_hand2":"실기","pre_hospital":"화면 추정","pre_kakuza_fail_1":"실기","pre_rize_drop":"화면 추정","pre_rize_eat":"실기","pre_street_human_4":"실기","pre_street_strong":"화면 추정","pre_street_weak":"실기","pre_street_weak2":"실기","pre_tsukiyama_strong":"화면 추정","pre_yamori_body":"화면 추정","revival_fukurou":"화면 추정","revival_rize_3":"화면 추정","rush_in":"실기","rush_result":"화면 추정","st_ep_2":"화면 추정","st_ep_3":"화면 추정","st_ep_4":"화면 추정","st_full":"실기","st_hyper6000":"화면 추정","st_intro":"실기","st_win_omedetou":"실기","st_win_rize":"화면 추정","st_win_tsukiyama":"화면 추정","uw_lose":"실기","uw_pay":"화면 추정","uw_try":"실기","uw_win_12000":"6000 실기 표를 옮김","uw_win_15000":"6000 실기 표를 옮김","uw_win_18000":"6000 실기 표를 옮김","uw_win_21000":"6000 실기 표를 옮김","uw_win_6000":"실기","uw_win_9000":"6000 실기 표를 옮김"};
 const REVIEW=[
  ['올빼미 실패','니시오 꽝 끝 3초 → 올빼미(처음부터) → 37.75초(숫자 676)에서 2초 멈춤(잔향) → 페이드아웃 (실제 게임은 이 뒤 통상으로)',{p:[{tok:'battle_nishio_lose_4',mode:'tail'},{tok:'revival_fukurou',mode:'range',a:0.02,b:37.8},{gap:2000,rev:1},{fade:1}],sel:'revival_fukurou'}],
- ['ST 연속 진입','추가 3000 실패(uw_lose) 끝 3초 → st_continue 전체 — 큰 모드 그림이 떠 있는 동안 레버(↓)로 모드가 바뀌는지 확인',{p:[{tok:'uw_lose',mode:'tail'},{tok:'st_continue',mode:'all'}],sel:'st_continue'}],
+ ['ST 연속 진입','추가 3000 실패(uw_lose) 끝 3초 → st_continue 전체 — 큰 모드 그림이 떠 있는 동안 레버(↓)로 바꾸면 큰 그림도 같이 바뀌는지 (999 사이트에서는 큰 그림이 아예 안 뜨던 것 수정)',{p:[{tok:'uw_lose',mode:'tail'},{tok:'st_continue',mode:'all'}],sel:'st_continue'}],
+ ['손떨 이음매','회전 시작 손떨 → 예고·배틀 꽝 — 손떨이 끝나고 통상 화면(약 1초)이 끼지 않고 바로 예고로 이어지는지',{e:'회전 시작 손떨 → 예고·배틀 꽝'}],
+ ['손떨 이음매','회전 시작 손떨 → 예고·배틀 당첨 — 위와 같음(당첨 회전)',{e:'회전 시작 손떨 → 예고·배틀 당첨'}],
+ ['ST 브금','ST 5회 전부 꽝 — 카운트가 바뀔 때 브금이 끊기거나 처음으로 돌아가지 않고 계속 이어지는지 · 첫 카운트(st4) 첫머리부터 브금이 깔리는지',{e:'ST 조각 ─ 5회 전부 꽝'}],
  ['LED 확인','st_eye_amon_strong_fail 전체 — 예전 조각(st_eye_strong 4.1초 + st_bt_amon_strong_fail)의 LED·진동이 이어 붙은 대로 맞는지 (아몬 낙하 쾅 49.64초)',{p:[{tok:'st_eye_amon_strong_fail',mode:'all'}],sel:'st_eye_amon_strong_fail'}],
  ['LED 확인','st_bt_yamori_win 전체 — 예전 조각(winend + winend2)의 LED·진동이 이어 붙은 대로 맞는지 (5.43~6.7초 크레셴도 · 7.21 · 9.12초 쾅)',{p:[{tok:'st_bt_yamori_win',mode:'all'}],sel:'st_bt_yamori_win'}]];   // 검수 목록
 let RVW={};try{if(!localStorage.getItem('ghoulRvReset2')){localStorage.setItem('ghoulReview','{}');localStorage.setItem('ghoulRvReset2','1')}RVW=JSON.parse(localStorage.getItem('ghoulReview')||'{}')}catch(e){}   // 검토 목록을 새로 짬(v333): 예전 확인·문제·메모 기록은 한 번 비움
@@ -792,6 +795,7 @@ const ENTRY=[
  ['새 흐름 ─ 카페 → 어머니 배틀 당첨',nSpin(Object.assign({reach:'battle_mother',tier:'strong',pre:'pre_cafe'},W))],['새 흐름 ─ street(weak) → 인간 → 어머니 배틀 꽝',nSpin({res:'lose',reach:'battle_mother',tier:'strong',pre:'pre_street_weak'})],['새 흐름 ─ street(weak2) → 인간 → 어머니 배틀 당첨',nSpin(Object.assign({reach:'battle_mother',tier:'strong',pre:'pre_street_weak2'},W))],['새 흐름 ─ 어머니 배틀 당첨(버튼 → 888)',nSpin(Object.assign({reach:'battle_mother',tier:'strong'},W))],['새 흐름 ─ street → 인간 → 아몬 배틀 당첨',nSpin(Object.assign({reach:'battle_amon',tier:'strong'},W))],['새 흐름 ─ 카쿠자 예고 실패(꽝)',nSpin({res:'lose',reach:'battle_kakuza_fail',tier:'weak'})],
  ['통상 ─ 손떨 옵션2(리제) → 긴 도입 85초~ → 클라이맥스 야모리 당첨',nSpin(Object.assign({intro:'long2'},W))],
  ['새 흐름 ─ 꽝 → 리제 부활 → 3000 → 즉시 7500',nSpin({res:'zorome',revival:'rize',late:false})],['새 흐름 ─ 꽝 → 올빼미 부활 → 3000 → 즉시 7500',nSpin({res:'zorome',revival:'fukurou',late:false})],['통상 ─ 꽝(니시오) → 올빼미 부활 당첨',nSpin({res:'zorome',revival:true,late:false,intro:'hand',reach:'battle_nishio'})],['통상 ─ 꽝(츠키야마) → 올빼미 부활 당첨',nSpin({res:'zorome',revival:true,late:false,intro:'hand',reach:'battle_tsukiyama'})],['통상 ─ 꽝(스크래퍼) → 올빼미 부활 당첨',nSpin({res:'zorome',revival:true,late:false,intro:'hand',reach:'battle_scrapper'})],['통상 ─ 구울 차지',nSpin({res:'charge'})],
+ ['통상 ─ 회전 시작 손떨 → 예고·배틀 꽝 (사이에 통상 화면 없이)',nSpin({res:'lose',spinDrop:'hand',revival:false,owlFail:false})],['통상 ─ 회전 시작 손떨 → 예고·배틀 당첨 (사이에 통상 화면 없이)',nSpin({res:'zorome',spinDrop:'hand',late:false,revival:false,zen:false})],['통상 ─ 회전 시작 리제 낙하 → 예고·배틀 꽝',nSpin({res:'lose',spinDrop:'rize',revival:false,owlFail:false})],
  ['첫 당첨 ─ 3000 보너스부터 (이후 랜덤)',async()=>{S.mode='normal';FORCE={direct:false};await finishNormal('zorome',Math.random()<SPEC.rushIn,true)}],
  ['첫 당첨 ─ 3000 → 즉시 7500',async()=>{S.mode='normal';FORCE={direct:true};await finishNormal('zorome',true,true)}],
  ['Judgement ─ 3000 정산 → 모드 선택 화면 (정산 끝에서 선택 화면이 바로 뜨는지)',async()=>{S.mode='normal';FORCE={direct:false};await finishNormal('zorome',Math.random()<.5,true)}],['Judgement ─ 모드1(야모리) 성공 · 레버블 강+임팩트 플래시 강제 (발동 시점은 실제 규칙: 버튼 7초 전~직전)',async()=>{window.CUSFORCE2={lev:'r',imp:true};await jStart('yamori',true)()}],['통상 ─ 전회전 → 3000 → 즉시 7500 + RUSH',nSpin({res:'zorome',rushPre:true,zen:true})],['3000 → 즉시 7500(새 영상) → 7500 보너스',nSpin({res:'zorome',rushPre:true,zen:false,direct:true,revival:false,late:false})],['통상 ─ 대당첨 (연출 랜덤, 첫 연출까지 걸리는 시간 확인)',nSpin({res:'zorome',late:false,revival:false})],['ST 조각 ─ ST 전회전 당첨 (eye → 전회전 → 777 → 보너스)',stStart({stHit:1,stWin:'zen'})],['ST 조각 ─ 카운트 4 부터 → 카운트 3 에서 st3_deadrize_fail → 카운트 2',stStart({stHit:-1,stLose:['plain','special','plain','plain','plain']})],['ST 조각 ─ 카운트 3 부터 시작 → 카운트 2 에서 st2_deadrize_win 당첨',stStart({stHit:2,stWin:'st2_deadrize_win',stLose:['plain','plain'],stFrom:1})],['새 흐름 ─ 빌딩 분기 + 리제 낙하 (리제 낙하 → street → pre_building)',nSpin({res:'zorome',revival:false,late:false,reach:'battle_yamori_bld',tier:'strong',drop:true,dropFirst:false})],['새 흐름 ─ 빌딩 분기 당첨: pre_street_weak2 17.28~19.22초 → pre_building',nSpin({res:'zorome',revival:false,late:false,reach:'battle_yamori_bld',tier:'strong',pre:'pre_street_weak2'})],['통상 ─ 리제 낙하가 첫 연출로 (리제 낙하 → 예고 → 배틀)',nSpin({res:'zorome',late:false,revival:false,tier:'strong',drop:true,dropFirst:true})],['통상 ─ 리제 낙하가 예고 뒤에 (예고 → 리제 낙하 → 배틀)',nSpin({res:'zorome',late:false,revival:false,tier:'strong',drop:true,dropFirst:false})],
@@ -1037,7 +1041,7 @@ async function prepClip(nx){nx=nextOf(nx);if(!nx||!nx.src||NOCLIP()||!(await pro
  await new Promise(r=>{if(v.readyState>=3)r();else{v.oncanplay=r;setTimeout(r,1500)}});
  if(my===prepSeq)prepared={src:nx.src,t0,v,g}}
 // opt: {from,to,skip:[[a,b]]|'all',marks:[[t,fn]],onTime:fn(t,d)}  (모두 기준 시각, 초)
-async function playClip(src,opt){opt=opt||{};{const nx=opt.next&&(opt.next.src||opt.next),cn=cname(src);if(opt.to==null&&nx&&RVS.includes(nx)&&RVCUT[cn]!=null)opt=Object.assign({},opt,{to:RVCUT[cn]})}   /* 어느 경로로 오든 부활 직전의 꽝 영상은 정해 둔 지점에서 부활로 */if(!src||NOCLIP())return false;if(!(await probe(src)))return false;if(window.AUTOX)slowOn();
+async function playClip(src,opt){opt=opt||{};if(window.__pend&&!opt.__pend){const P=window.__pend;window.__pend=null;await pendPlay(P,src?(opt.from!=null?{src,from:opt.from}:src):null)}{const nx=opt.next&&(opt.next.src||opt.next),cn=cname(src);if(opt.to==null&&nx&&RVS.includes(nx)&&RVCUT[cn]!=null)opt=Object.assign({},opt,{to:RVCUT[cn]})}   /* 어느 경로로 오든 부활 직전의 꽝 영상은 정해 둔 지점에서 부활로 */if(!src||NOCLIP())return false;if(!(await probe(src)))return false;if(window.AUTOX)slowOn();
  clearTimeout(hideT);const MSEP=MXP.on&&await MXP.ok(src);const v=MSEP?MXP.v:VIDS[vidI^=1],old=MSEP?null:VIDS[vidI^1];let g,t0;
  document.body.classList.add('inclip');bgPause();idleHide();
  const want=x=>!MSEP&&x&&x.src===src&&x.v===v;
@@ -1473,6 +1477,8 @@ function runCuesOld(v,src,base,raw){const cs=raw.map(c=>({d:c[0],u:c[1],only:c[2
   if(c.st===1&&t>=c.u-(EXTRA?.08:.25)){c.st=2;gUp()}}},25);
  return ()=>{clearInterval(iv);if(gState)gUp()}}
 let gimmickOk=false;$('gimmick').onload=()=>{gimmickOk=true};$('gimmick').onerror=()=>{gimmickOk=false;$('gimmick').style.display='none'};if($('gimmick').complete&&$('gimmick').naturalWidth)gimmickOk=true;
+async function pendPlay(P,nx){if(P.hand){if(!(await playClip('videos/pre_hand.mp4',{next:nx,__pend:1})))await handDrop(P.win,P.kind)}else if(P.seg){const g=segNow(P.seg);await playClip(g.src,{from:g.a,to:g.b,next:nx,__pend:1})}}   // 맡겨 둔 회전 시작 낙하를 다음 영상(nx) 바로 앞에 틂
+async function pendFlush(){if(window.__pend){const P=window.__pend;window.__pend=null;await pendPlay(P,null)}}   // 뒤에 영상이 없을 때: 낙하만 틂
 async function handDrop(win,kind,only){
  // 손떨은 항상 실기 영상(pre_hand)으로. 영상이 없을 때만 아래의 만든 동작을 씀
  if(await playClip(CLIP.hand)||await playClip('videos/pre_hand.mp4'))return;
@@ -1600,7 +1606,7 @@ async function spinNormal(){LED.sw();
  const fZen=take('zen'),zen=win&&rushPre&&!NOCLIP()&&(fZen!==undefined?!!fZen:Math.random()<zenP())&&await probe(ZEN.src);   // 전회전: 7500+RUSH 당첨 중 일부. 손떨 없이 단독으로 → 3000 → 즉시 7500
  let lever=win?(Math.random()<.02?wpick(LEVER,pmw):null):chooseEvent(LEVER,false,pHit,1,2);if(lever&&lever[0]==='rainbow'&&!rushPre)lever=LEVER[1];if(window.CUS&&window.CUS.lev==='on')lever=null;   // 레버블(커스텀 OFF): 흰색 약 75% · 빨강 당첨 농후. 커스텀 ON 이면 그쪽 추첨(흰색 약 95%)을 씀
  const chn=(window.CUS&&window.CUS.chance)||'off',custom=chn==='ex'?'ex':chn==='osu'?'25':$('selCustom').value;   // 찬스 암시 커스텀이 켜져 있으면 손 낙하의 신뢰도는 그 설정을 따름(오스스메 약 25% · EX = RUSH 당첨 농후)
- let hand=win?Math.random()<HAND_WIN_SHARE:Math.random()<loseRate(pHit,HAND_WIN_SHARE,HAND_REL);const fHand=take('hand');if(fHand!==undefined)hand=fHand;let preDrop='';   /* 회전 시작 손 낙하 종류('hand' · 'hand2' · 'rize'). hand 뒤에는 pre_rize_drop 만 더 나올 수 있고, rize·hand2 뒤에는 손떨이 더 안 나옴 */
+ let hand=win?Math.random()<HAND_WIN_SHARE:Math.random()<loseRate(pHit,HAND_WIN_SHARE,HAND_REL);const fHand=take('hand');if(fHand!==undefined)hand=fHand;let preDrop='';window.__pend=null;   /* 회전 시작 손 낙하 종류('hand' · 'hand2' · 'rize'). hand 뒤에는 pre_rize_drop 만 더 나올 수 있고, rize·hand2 뒤에는 손떨이 더 안 나옴 */
  let reachEv=win?wpick(N_REACH,x=>x[3]):chooseEvent(N_REACH,false,pHit);
  // 영상이 준비된 리치만 사용 (코드로 그린 리치 연출과 게임 숫자가 영상 사이에 끼지 않게)
  if(reachEv&&!NOCLIP()){const av=[];for(const e of N_REACH)if(await reachOK(e[0],win))av.push(e);
@@ -1634,9 +1640,10 @@ async function spinNormal(){LED.sw();
    if(r>=.5){const can2=win&&!late&&!rev&&!zen&&!NOCLIP()&&!(NF&&(fTier||fReach))&&await probe(PRE_LONG.src)&&await probe(PRE_LONG.alt)&&await segsOK(BTL.yamori.strong.win);dk=r<.75&&can2?'hand2':(await segsOK(['pre_rize_drop'])?'rize':'hand')}   /* 회전 시작 손 낙하 영상: pre_hand 50% · pre_hand2 25% · pre_rize_drop 25%. pre_hand2 는 클라이맥스 야모리(꽃밭)로 이어져야 해서 그렇게 갈 수 있는 당첨 회전에서만 나오고, 못 나오는 몫은 pre_rize_drop 이 가져감 */
    preDrop=dk;hand=false;
    if(dk==='hand2'){long=true;reachEv=N_REACH.find(x=>x[0]==='climax_yamori')}   /* pre_hand2 는 아래 긴 도입 자리에서 바로 재생 → 꽃밭 → 클라이맥스 야모리 */
-   else if(dk==='rize')await playChain(['pre_rize_drop'],null);
-   else await handDrop(win,custom==='ex'?'gold':'')}}
- if(!rOn)startReels();await sleepSk(speed>=20?20:1200);   // 손 깜박임·금속음은 회전이 시작된 뒤(연출과 함께) 나옴
+   else if(dk==='rize')window.__pend={seg:'pre_rize_drop'};
+   else window.__pend={hand:1,kind:custom==='ex'?'gold':'',win}}}   /* 회전 시작 낙하(손떨·리제 낙하)는 바로 틀지 않고 맡겨 둠: 다음에 트는 연출 영상 바로 앞에 붙여서 끊김 없이 이어짐(예전엔 낙하 영상이 끝난 뒤 통상 화면이 1초쯤 끼어들었음) */
+ {const fSD=take('spinDrop');if(fSD&&!preDrop){preDrop=fSD;hand=false;curEv=true;window.__pend=fSD==='rize'?{seg:'pre_rize_drop'}:{hand:1,kind:'',win};if(!win&&NF&&!tier)tier='weak'}}   // 검수용: 회전 시작 낙하 강제
+ if(!rOn)startReels();await sleepSk(window.__pend?0:(speed>=20?20:1200));   // 손 깜박임·금속음은 회전이 시작된 뒤(연출과 함께) 나옴
  const t=win?rd():0;
  let tenpai=win?(rushPre?t:[1,3,4,5][Math.floor(Math.random()*4)]):rd();
  if(!win&&(tenpai===7||tenpai===8))tenpai=[1,3,5][Math.floor(Math.random()*3)];
@@ -1665,7 +1672,7 @@ async function spinNormal(){LED.sw();
   if(lr){const lf=await reachFirst(lr[0],false);if(hand)await playClip('videos/pre_hand.mp4',{next:lf});await doReach(lr,0,false,false,{quiet:true,next:RV})}
   else if(hand)await playClip('videos/pre_hand.mp4',{next:RV});
   await revPlay(RV);return finishNormal(res,rushPre,true,true)}
- if(!reach){await sleepSk(speed>=20?0:850);return finishNormal(res,rushPre)}   // 연출 없는 꽝: 통상 화면은 그대로 흐르고 추첨만 진행
+ if(!reach){await pendFlush();await sleepSk(speed>=20?0:850);return finishNormal(res,rushPre)}   // 연출 없는 꽝: 통상 화면은 그대로 흐르고 추첨만 진행
  const mid=win?tenpai:(cn&&cn.mid&&tenpai===cn.t?cn.mid:nx(tenpai));
  // 영상 리치: 영상 안에 텐파이·결과 숫자가 다 들어 있으므로 게임 쪽 숫자 정지·리치 문구·당첨 연출 없이 영상만 이어 붙임
  const vwin=win&&!late,first=reachEv?await reachFirst(reachEv[0],vwin):'';
@@ -1685,7 +1692,7 @@ async function spinNormal(){LED.sw();
   return finishNormal(res,rushPre,win);
  }
  // 손떨 예고 영상: 변동 중(리치 전)에 재생. 영상이 없으면 아래의 코드 낙하로 대신함
- if(preDrop)hand=false;if(hand&&await playClip('videos/pre_hand.mp4'))hand=false;
+ if(preDrop)hand=false;await pendFlush();if(hand&&await playClip('videos/pre_hand.mp4'))hand=false;
  stopReel(0,tenpai);await sleep(300);stopReel(2,tenpai);await sleep(200);
  
  if(hand&&!reachEv)await handDrop(win);
@@ -1694,7 +1701,7 @@ async function spinNormal(){LED.sw();
  stopReel(1,mid);await sleep(400);
  return finishNormal(res,rushPre);
 }
-async function finishNormal(res,rushPre,quiet,rev){   // rev: 올빼미 부활로 온 당첨
+async function finishNormal(res,rushPre,quiet,rev){await pendFlush();   // rev: 올빼미 부활로 온 당첨
  if(res==='lose'){render();save();return}
  S.hits++;const at=S.cur;S.cur=0;
  if(res==='charge'){
@@ -1869,18 +1876,19 @@ const stV=n=>'videos/'+n+'.mp4';
 Object.assign(PUSH,{st_bt_yamori_strong_fail:[9.91,12.86],st_bt_shachi_weak_fail:[19.41,22.11],st0_chance_fail:[10.15,11.44],st2_deadrize_win:[41.81,44.49],st4_rize_kakuza_win:[26.65,29.62],st3_tail_kirishima_kakuza_win:[26.7,29.65],st_bt_shachi_win:[0,2.96],st1_rize_sign_win:[66.54,69.45]});LEVONLY.st_bt_shachi_win=1;   // 버튼 한 번(b)·레버(l) 구간
 const NOBTN={st_bt_yamori_weak_fail:[[22.92,31.0]],st_bt_ayato_weak_fail:[[33.56,41.74]],st2_deadrize_win:[[29.19,34.98]],st4_omedetou_tear_win:[[43.6,50.77]],st1_tokyo_omedetou_win:[[43.61,51.11]]};   // 연타(bb) 구간: 버튼·화면 클릭이 듣지 않음(5초 건너뛰기도 안 됨). 레버 SKIP 은 그대로
 if(window.CLIPS&&window.CLIPS.st_eye_weak){for(const c in STP.F)STP.F[c]=STP.F[c].filter(n=>n in window.CLIPS);for(const c in STP.L)STP.L[c]=STP.L[c].filter(x=>x[0] in window.CLIPS)}   // 배포판: 영상 목록(clips.js)에 없는 ST 조각은 추첨에서 뺌 (lite 는 용량 때문에 조각 일부를 덜어 냄)
-function stBgm(on,pos){try{const a=sndEl.stbgm||(sndEl.stbgm=new Audio('st_audio/st_bgm.m4a'));a.preload='auto';a.muted=muted;if(pos!=null)a._pos=pos;
- if(on){clearInterval(a._f);a._f=0;a.volume=STP.vol;if(a._pos!=null){try{a.currentTime=a._pos}catch(e){}a._pos=null}if(a.duration&&a.currentTime>a.duration-30){try{a.currentTime=STP.B0}catch(e){}}a._want=1;a.muted=muted;if(a.paused)a.play().catch(()=>{})}
+function stBgm(on,pos){try{const a=sndEl.stbgm||(sndEl.stbgm=new Audio('st_audio/st_bgm.m4a'));a.preload='auto';a.muted=muted;if(pos!=null){a._pos=pos;if(a.paused&&!a._f){try{a.currentTime=pos;a._pos=null}catch(e){}}}   /* 시작 위치는 멈춰 있을 때 미리 찾아 둠(틀 때 찾느라 첫머리가 비던 것) */
+ if(on){clearInterval(a._f);a._f=0;a.volume=STP.vol;if(a._pos!=null){try{a.currentTime=a._pos}catch(e){}a._pos=null}a._want=1;a.muted=muted;if(a.paused)a.play().catch(()=>{})}
  else if(!a.paused&&!a._f){a._want=0;let fv=STP.vol;a._f=setInterval(()=>{fv-=STP.vol*.34;if(fv<=.02){clearInterval(a._f);a._f=0;a.pause();try{a.volume=STP.vol}catch(e){}}else{try{a.volume=fv}catch(e){}}},40)}}catch(e){}}   /* 줄이는 양은 따로 셈: 아이폰은 소리 크기를 바꿀 수 없어(읽으면 늘 1) 예전 방식으로는 줄이기가 끝나지 않아 브금이 영영 안 꺼졌음 */
 /* 휴대폰(특히 아이폰)은 화면을 누른 순간에 한 번 틀어 본 소리 태그만, 그 뒤로 누르지 않은 때에도 틀 수 있음. 브금은 리치 배틀 등에서 멈췄다가 다시 트는데, 이 '다시 틀기'가 막혀서 브금이 끊긴 채로 남았음 → 첫 터치 때 브금 태그를 한 번 풀어 두고, 틀어야 하는데 멈춰 있으면 다음 터치에서 다시 틂 */
 {const unlock=()=>{try{const a=sndEl.stbgm||(sndEl.stbgm=new Audio('st_audio/st_bgm.m4a'));a.preload='auto';if(a._want){a.muted=muted;if(a.paused)a.play().catch(()=>{});return}if(a._ul||!a.paused)return;a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a._ul=1;if(!a._want){a.pause();try{a.currentTime=STP.B0}catch(e){}}a.muted=muted}).catch(()=>{a.muted=muted})}catch(e){}};
  for(const k of ['pointerdown','touchend','keydown'])addEventListener(k,unlock,{passive:true,capture:true})}
+STP.LP=[225,158.182];setInterval(()=>{const a=sndEl.stbgm;if(a&&!a.paused&&a.currentTime>=STP.LP[0])try{a.currentTime-=STP.LP[1]}catch(e){}},100);   /* 브금은 79.09초 주기로 되풀이되는 곡(238초): 225초에 닿으면 같은 마디(66.8초)로 이어서 끝없이 돎. 예전엔 끝나면 멈췄다가 다음 카운트 시작 때 처음으로 돌아갔음 */
 function stBgmWarm(){try{const a=sndEl.stbgm||(sndEl.stbgm=new Audio('st_audio/st_bgm.m4a'));if(a._warm)return;a._warm=1;a.preload='auto';if(!a.paused)return;a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{if(!a._want){a.pause();try{a.currentTime=STP.B0}catch(e){}}a.muted=muted}).catch(()=>{a.muted=muted;try{a.load()}catch(e){}})}catch(e){}}   /* RUSH 에 들어갈 때 브금을 미리 받아 둠(휴대폰은 틀기 전에는 받지 않아 첫 카운트에서 늦게 나왔음) */   // 브금은 조각에서 빼고 따로 틂. 끌 때는 0.12초에 걸쳐 줄임
-async function stSeq(parts){for(let i=0;i<parts.length&&!stopAll;i++){const p=parts[i],nx=parts[i+1],src=p.src||stV(p.n),ws=p.m&&(STP.T[p.n]||STP.TB[p.n]),t0=performance.now();
+async function stSeq(parts,keep){for(let i=0;i<parts.length&&!stopAll;i++){const p=parts[i],nx=parts[i+1],src=p.src||stV(p.n),ws=p.m&&(STP.T[p.n]||STP.TB[p.n]),t0=performance.now();
   stBgm(!!(ws&&ws[0][0]<=0));
-  const iv=setInterval(()=>{const c=curPlay;if(!ws||!c||c.src!==src)return;const t=c.v.currentTime-c.g.base;stBgm(ws.some(w=>t>=w[0]&&t<w[1]))},40);
+  const iv=setInterval(()=>{const c=curPlay;if(!ws||!c||c.src!==src)return;const t=c.v.currentTime-c.g.base,D=((CLIPS[p.n]||{}).dur)||(MXP.on?0:(c.v.duration||0)-c.g.base);stBgm(ws.some(w=>t>=(w[0]<=0?-1e9:w[0])&&t<(D&&w[1]>=D-.4?1e9:w[1])))},40);   /* 브금 켜고 끄기는 리치 배틀 시작처럼 조각 '도중'에 끝나는 구간만 봄. 조각 첫머리(시각이 잠깐 0 아래)·끝머리(다음 카운트로 넘어가는 틈)에서는 끄지 않음 */
   await playClip(src,{from:p.from,to:p.to,next:nx?{src:nx.src||stV(nx.n),from:nx.from||0}:(p.next||null)});clearInterval(iv)}
- stBgm(false)}
+ if(!keep)stBgm(false)}   // keep: 다음 카운트로 이어지면 브금을 끄지 않음
 function stPlan(c,win,kind){   // c: 카운트(4~0), kind: 강제('plain','yamori','yamoriS','ayato','shachi','amon','special')
  const pick=a=>a[Math.floor(Math.random()*a.length)],Fc=STP.F[c]||[],Lc=STP.L[c]||[],plain=()=>[{n:pick(Fc),m:1}];
  const leads=t=>Lc.filter(x=>t==='shachi'?x[1]==='s':(x[1]!=='s'&&(win||x[1]!=='w')));
@@ -1998,12 +2006,12 @@ async function stPrep(){
   const cur=Math.max(0,Math.round(S.out-T.base)),tot=cur+Math.round(PAY.owed||0),cp=curPlay;let n='',t=0,mode='';
   if(cp&&cp.src&&cp.v){try{n=cname(cp.src);t=cp.v.currentTime-cp.g.base}catch(e){}}
   if(n==='charge')T.chg=true;else if(n||!T.on)T.chg=false;   /* 차지(300)에서는 TOTAL 을 보이지 않음. 승격해서 다른 영상으로 넘어가면 다시 보임 */
-  if(!T.on)T.st=false;else if(/^st\d|^st_(eye|bt|count)/.test(n)||((n==='rush_in_st'||n==='st_continue')&&cp.v.currentTime>=12.1))T.st=true;   /* TOTAL 은 첫 ST 카운트에 들어선 뒤부터. 그 전의 계수는 영상 속 숫자가 실기와 같아 덮을 필요가 없음 */
+  if(!T.on)T.st=false;else if(/^st\d|^st_(eye|bt|count)/.test(n)||((n==='rush_in_st'||n==='st_continue')&&t>=12.1))T.st=true;   /* TOTAL 은 첫 ST 카운트에 들어선 뒤부터. 그 전의 계수는 영상 속 숫자가 실기와 같아 덮을 필요가 없음 */
   if(T.on&&T.st&&!T.chg&&!document.getElementById('compImg')){if(T.fold)mode='fold';
    else if(/^st_ep_/.test(n)){const D=cp.v.duration||0,ta=cp.v.currentTime;mode=D&&ta>=D-9.5?(ta<=D-2?'epbig':''):(t>=5&&(!D||ta<D-12.4)?'frac':'')}   /* 에피소드: 작은 현재/총 → 끝의 정산 화면에서는 큰 총계 */
    else if(n==='uw_pay')mode='big';
    else if(n==='uw_try'||n==='uw_lose'||/^uw_win/.test(n)||n==='st_intro'||n==='rush_result')mode='';
-   else if(n==='rush_in_st'||n==='st_continue')mode=cp.v.currentTime<12.1?'frac2':'st';   /* ST 도입: 영상처럼 작은 현재/총 */
+   else if(n==='rush_in_st'||n==='st_continue')mode=t<12.1?'frac2':'st';   /* ST 도입: 영상처럼 작은 현재/총 */
    else if(/^st\d|^st_(eye|bt|count)/.test(n)){const iv=STM.MD.iv[n];mode=(iv?iv.some(w=>t>=w[0]&&t<w[1]):!/^st_(eye|bt)/.test(n))?'st':''}   /* ST 조각: 영상 속 화면 아래 표시(배지·TOTAL)가 보이는 구간에만. 리치 배틀처럼 표시가 사라지는 장면에서는 숨김 */
    else mode=(PAY.owed>0||now-T.lc<3000)?'st':''}
   const roll=PAY.run?Math.floor(cur/10)*10+Math.floor(Math.random()*10):cur;   /* 계수 중에는 실기처럼 1의 자리가 계속 바뀜 */
@@ -2025,7 +2033,7 @@ STM.SP={bonus7500:{ref:1,iv:[194.77,999],off:[15,1.5],big:[183.39,194.65],bb:[18
  const bg=document.createElement('div'),bi=document.createElement('img');bg.id='mdBig';bi.alt='';bg.appendChild(bi);$('main').appendChild(bg);
  let cur='',on=false,sw=0,onB=false,tf='',bbk='',seen=0;setInterval(()=>{const cp=liveClip(),now=performance.now();let show=false,big=false,off=null,bb=null;
   if(cp&&cp.src&&cp.v){seen=now;let n='',t=0,ta=0,du=0;try{n=cname(cp.src);ta=cp.v.currentTime;t=ta-cp.g.base;du=(cp.v.duration||0)-cp.g.base}catch(e){}const sp=STM.SP[n];
-   if(sp){const tt=sp.ref?t:ta;show=tt>=sp.iv[0]&&tt<=sp.iv[1];off=sp.off;big=tt>=sp.big[0]&&tt<=sp.big[1];bb=sp.bb}
+   if(sp){const tt=t;show=tt>=sp.iv[0]&&tt<=sp.iv[1];off=sp.off;big=tt>=sp.big[0]&&tt<=sp.big[1];bb=sp.bb}
    else if(S.mode==='rush'){const iv=STM.MD.iv[n];if(iv)for(const x of iv)if(t>=(x[0]<=.05?-9:x[0]+.1)&&t<=(du>0&&x[1]>=du-.6?1e9:x[1]-.1)){show=true;break}}}
   else if(now-seen<400){show=on;off=0}   /* 조각이 바뀌는 사이에는 그대로 둠(초상화가 깜빡이지 않게). 다음 조각에 배지가 없으면(리제 선고지 등) 그 조각이 시작하자마자 꺼짐 */
   const md=window.STMODE||'def';if(md!==cur){const first=!cur;cur=md;if(first||!(show||big)){im.src=STM.IM[md];bi.src=STM.BIG[md]}else{for(const e of [bx,bg]){e.classList.remove('fl');void e.offsetWidth;e.classList.add('fl')}clearTimeout(sw);sw=setTimeout(()=>{im.src=STM.IM[md];bi.src=STM.BIG[md]},130)}}
@@ -2085,14 +2093,14 @@ async function stPieces(){
  S.st=N;render();
  stBgm(false);const cont=window.stCont;window.stCont=false;if(window.stSkip5)window.stSkip5=false;else if(cont&&await probe(stV('st_continue')))await playClip(stV('st_continue'),{next:P.first});stBgm(false,STP.B0);   // ST 의 첫 화면(…5回 → 375)은 rush_in_st(첫 ST) 또는 st_continue(당첨 뒤)에 들어 있음
  for(let i=i0;i<N&&!stopAll;i++){const c=N-1-i,win=i===hit;window.stLive={P,i};const X=P.sp[i];S.st=c;S.spins++;render();
-  if(!win){const plan=X.plan,lp=plan[plan.length-1];if(i===N-1&&hit<0)lp.next='videos/rush_result.mp4';if(window.STMODE==='tsuki')TKB.start(false);   /* 실기: 츠키야마 절규의 토탈 신뢰도 약 12% ≈ ST 당첨률 → 버튼은 매 회전 뜸 */if(window.cusRush)window.cusRush(false,window.cusEta(plan.map(p=>({src:p.src||stV(p.n),from:p.from,to:p.to}))),'st');await stSeq(plan);TKB.end();continue}
+  if(!win){const plan=X.plan,lp=plan[plan.length-1];if(i===N-1&&hit<0)lp.next='videos/rush_result.mp4';if(window.STMODE==='tsuki')TKB.start(false);   /* 실기: 츠키야마 절규의 토탈 신뢰도 약 12% ≈ ST 당첨률 → 버튼은 매 회전 뜸 */if(window.cusRush)window.cusRush(false,window.cusEta(plan.map(p=>({src:p.src||stV(p.n),from:p.from,to:p.to}))),'st');await stSeq(plan,i<N-1);TKB.end();continue}
   const old=X.old;
   S.hits++;S.chain++;render();
   if(window.cusRush&&!old&&!X.plan.some(p=>[].concat(...Object.values(STP.SPW)).includes(p.n))){const SI={src:'videos/st_intro.mp4',from:0},pp=a=>a.map(p=>({src:p.src||stV(p.n),from:p.from,to:p.to}));let parts;   /* ST 전용 선고지(오메데토·리제·츠키야마 고지, 선고지 조각)가 나오는 당첨에서는 발동하지 않음 */
    if(X.plan.tail)parts=pp(X.plan).concat([{src:X.plan.tail.src,from:X.plan.tail.from},SI]);
    else parts=pp(X.plan).concat(STP.INTRO0[X.plan[X.plan.length-1].n]?[SI]:[]);
    window.cusRush(true,window.cusEta(parts),'st')}   /* ST 당첨 회전의 레버블 · 임팩트 플래시 */
-  if(old){if(old.any){const f=X.f;if(f){const d=X.d;stBgm(true);await playClip(stV(f),{to:d,next:old.src});stBgm(false)}}
+  if(old){stBgm(false);if(old.any){const f=X.f;if(f){const d=X.d;stBgm(true);await playClip(stV(f),{to:d,next:old.src});stBgm(false)}}
    else if(old.k==='tsukiyama'&&X.f){const L=(CLIPS[X.f]||{}).dur||12;TKB.start(true);stBgm(true);await playClip(stV(X.f),{to:Math.max(4,L-1),next:old.src});stBgm(false);TKB.end()}   // 츠키야마 고지: 꽝 조각이 도는 동안 버튼을 누르다가 고지로 넘어감 (끝까지 안 누르면 조각 끝에서 자동)
    const played=await playClip(old.src,{to:old.to,next:old.intro?null:'videos/st_intro.mp4'});if(!played){se('win');await flash(3)}
    window.stCont=true;await rushBonus(played&&old.intro)}
