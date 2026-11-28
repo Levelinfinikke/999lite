@@ -670,7 +670,7 @@ function ledPaint(){const cv=$('tLed');if(!cv)return;const n=TK.sel,d=LEDDATA[n]
 document.addEventListener('click',e=>{if(e.target.id!=='tLed')return;const n=TK.sel,d=LEDDATA[n];if(!d||!curPlay||cname(curPlay.src)!==n)return;const r=e.target.getBoundingClientRect(),t=(e.clientX-r.left)/r.width*d.z.right.length/2/d.fps;try{curPlay.v.currentTime=Math.max(0,t-ledOff(n))}catch(_){}});
 function tuneDraw(){const T=$('tune');if(!T.classList.contains('on'))return;
  const have=n=>clipState['videos/'+n+'.mp4']!==undefined;const opt=(v,cur)=>'<option'+(v===cur?' selected':'')+'>'+v+'</option>';
- const list=[...new Set(Object.keys(CLIPS).concat(ALLCLIPS,['idle_loop']))].sort((x,y)=>x<y?-1:x>y?1:0);   // 모든 영상, 알파벳순
+ const list=[...new Set(Object.keys(CLIPS).concat(ALLCLIPS,['idle_loop'],typeof STP!=='undefined'?[].concat(...Object.values(STP.SPW),...Object.values(STP.SPF)):[]))].sort((x,y)=>x<y?-1:x>y?1:0);   // 모든 영상, 알파벳순
  if(!TK.sel)TK.sel=list[0];if(!TK.a){TK.a=SEAMS[0][0];TK.b=SEAMS[0][1]}
  const src=tSrc(TK.sel),cues=TUNE.cues[src]||CUES[src]||[];
  let h='<div class="r"><b>연출 조정</b>&nbsp;<span class="now" id="tNow"></span><span style="flex:1"></span><button id="tPause" title="일시정지/재생 (K)">⏯</button><button data-seek="-5">−5s</button><button data-seek="-1" title="←">−1s</button><button id="tB1" title=",">◀1f</button><button id="tF1" title=".">1f▶</button><button data-seek="1" title="→">+1s</button><button data-seek="5">+5s</button><button id="tStop" title="재생 중인 연출을 모두 버리고 대기 화면으로">■ 초기화</button></div>';
@@ -1857,7 +1857,7 @@ async function enterRush0(skipIntro){
 }
 // ── 영상 ST: 5회 전부 꽝인 풀영상을 틀고, 각 회전 시작점(4·3·2·1·LAST)에서 1/7.7 추첨 → 당첨이면 그 자리에서 고지 영상으로 전환 ──
 const ST=Object.assign({b1:.55,b2:20.15,b3:32.45,b4:105.7,b5:117.75,end:129.7},TUNE.consts.ST);   // st_full 안의 회전 시작 시각(초)
-const STV={full:'videos/st_full.mp4',wins:[{k:'rize',src:'videos/st_win_rize.mp4',intro:false,w:.5},{k:'tsukiyama',src:'videos/st_win_tsukiyama.mp4',intro:false,w:0},{k:'omedetou',src:'videos/st_win_omedetou.mp4',intro:false,w:.5,any:true}]};
+const STV={full:'videos/st_full.mp4',wins:[{k:'rize',src:'videos/st_win_rize.mp4',intro:false,w:.5},{k:'tsukiyama',src:'videos/st_win_tsukiyama.mp4',intro:false,w:.5},{k:'omedetou',src:'videos/st_win_omedetou.mp4',intro:false,w:.5,any:true}]};
 // ── ST 조각 조립 (GhoulSim): 라이브 영상에서 자른 조각을 회전 단위로 이어 붙임. 조각이 없으면 예전 방식(st_full 한 편)으로 돌아감 ──
 //  회전 = [리치 없는 꽝] 또는 [리치 앞부분 → eye → 전투] 또는 [특별 연출]. 카운트 숫자가 영상에 들어 있어서 조각은 찍힌 카운트에서만 씀
 const STP={F:{"0": ["st0_boku_tear_fail", "st0_crow_fail", "st0_crow_amore_fail", "st0_flower_sign_fail", "st0_flower_tear_fail", "st0_purple_sign_fail", "st0_shoot_fail", "st0_sign_fail", "st0_smile_fail", "st0_tear_fail", "st0_news_fail"], "1": ["st1_crow_fail", "st1_crow_amore_fail", "st1_news_fail", "st1_shoot_fail", "st1_sign_fail", "st1_tear_fail", "st1_tokyo_green_fail", "st4_tokyo_fail"]   /* st4_tokyo_fail: 이름은 4 지만 영상에 찍힌 카운트는 1 → 카운트 1 에서만 씀 */, "2": ["st2_boku_sign_fail", "st2_crow_fail", "st2_crow_amore_fail", "st2_news_fail", "st2_purple_wink_fail", "st2_shoot_fail", "st2_smile_fail", "st2_tokyo_fail"], "3": ["st3_boku_tear_fail", "st3_news_fail", "st3_shoot_fail", "st3_sign_fail", "st3_smile_fail", "st3_tear_fail", "st3_tokyo_fail"], "4": ["st4_boku_sign_fail", "st4_boku_wink_fail", "st4_crow_fail", "st4_flower_tear_fail", "st4_purple_crow_fail", "st4_purple_shoot_fail", "st4_purple_sign_fail", "st4_shoot_fail", "st4_smile_fail", "st4_tear_fail", "st4_wink_fail"]},
@@ -1911,6 +1911,16 @@ function stPlan(c,win,kind){   // c: 카운트(4~0), kind: 강제('plain','yamor
  return fin(head.concat(kind==='yamoriS'?[{n:'st_bt_yamori_weak_fail',to:STP.Y.strong},{n:'st_bt_yamori_strong_fail'}]:[{n:'st_bt_yamori_weak_fail'}]))}
 let RIST=true;(async()=>{if(await probe('videos/rush_in_st.mp4')&&await probe('videos/st_eye_weak.mp4')){CLIP.rush_in='videos/rush_in_st.mp4';RIST=true}})();   // rush_in 뒤에 카운트 5 를 이어 붙인 영상이 있으면 그것을 쓰고, 첫 ST 의 st_count5 는 건너뜀
 // 다음 ST(최대 5회)의 영상 순서를 미리 정함: 회전이 바뀔 때·ST 가 시작될 때도 다음 영상을 미리 준비해 두려고(모바일에서 영상 사이 멈칫 줄이기)
+// ST 모드별 당첨 고지: 고른 모드면 당첨의 90%가 그 모드의 고지 영상 중 하나(골고루). 기본 모드는 모든 당첨 영상이 섞여 나옴
+const STFAM={rize:['old:rize','st1_rize_sign_win','st4_rize_kakuza_win'],totsu:['old:omedetou','st1_tokyo_omedetou_win','st4_omedetou_tear_win'],tsuki:['old:tsukiyama']};
+async function stWinSp(c,wins,fW){const fam=STFAM[window.STMODE||'def'];let pk=null;
+ if(fW)pk=wins.find(x=>x.k===fW)?'old:'+fW:null;
+ else if(fam){if(Math.random()<.9){const av=[];for(const x of fam)if(x.startsWith('old:')?wins.some(w=>w.k===x.slice(4)):await probe(stV(x)))av.push(x);if(av.length)pk=av[Math.floor(Math.random()*av.length)]}}
+ else if(wins.length&&Math.random()<.20)pk='old:'+wpick(wins.filter(x=>x.w>0),x=>x.w).k;
+ if(pk&&pk.startsWith('old:')){const old=wins.find(x=>x.k===pk.slice(4)),Fc=STP.F[c]||[];return {old,f:(old.any||old.k==='tsukiyama')&&Fc.length?Fc[Math.floor(Math.random()*Fc.length)]:null,d:3+Math.random()*6}}
+ const kd=pk||(fW&&!wins.some(x=>x.k===fW)?fW:undefined);let plan=stPlan(c,true,kd);
+ if(fam&&!kd){const oth=new Set([].concat(...Object.entries(STFAM).filter(e=>e[1]!==fam).map(e=>e[1])));for(let k=0;k<20&&plan.some(p=>oth.has(p.n));k++)plan=stPlan(c,true)}   // 모드를 골랐으면 다른 모드의 고지 영상은 나오지 않음
+ return {plan}}
 async function stPrep(){
  const N=SPEC.st,wins=[];for(const w of STV.wins)if(await probe(w.src))wins.push(w);
  let hit=-1;if(window.OSRC)hit=window.OSRC.stHit();else for(let i=0;i<N;i++)if((forceWin&&i===0)||Math.random()<SPEC.rushP){hit=i;break}
@@ -1920,9 +1930,7 @@ async function stPrep(){
  for(let i=0;i<N;i++){const c=N-1-i;
   if(i!==hit){sp.push({plan:stPlan(c,false,fL[i])});continue}
   if(window.STZOK&&(fW==='zen'||(!fW&&Math.random()<Math.min(.2,STP.ZEN*PM())))){sp.push({plan:stPlan(c,true,'zen')});break}   // ST 전회전(eye 분기 → 전회전 → 777): ST 당첨의 3%
-  const mk={totsu:'omedetou',rize:'rize',tsuki:'tsukiyama'}[window.STMODE||'def'],mw=mk&&wins.find(x=>x.k===mk);   // ST 모드(실기의 RUSH 연출 모드): 고른 모드의 일발고지만 나오고 비중이 커짐. 기본은 세 가지가 섞여 나옴
-  const old=wins.length&&(fW?wins.find(x=>x.k===fW):(mk?(mw&&Math.random()<.9?mw:null):(Math.random()<.20?wpick(wins.filter(x=>x.w>0),x=>x.w):null)));   // 당첨 회전: 예전 당첨 영상(리제·츠키야마·오메데토) 또는 조각으로 만든 리치 당첨
-  if(old){const Fc=STP.F[c]||[];sp.push({old,f:(old.any||old.k==='tsukiyama')&&Fc.length?Fc[Math.floor(Math.random()*Fc.length)]:null,d:3+Math.random()*6})}else sp.push({plan:stPlan(c,true,fW)});break}
+  sp.push(await stWinSp(c,wins,fW));break}   // 당첨 회전: 모드 고지(예전 당첨 영상·선고지 조각) 또는 조각으로 만든 리치 당첨
  const first=x=>x.plan?{src:x.plan[0].src||stV(x.plan[0].n),from:x.plan[0].from||0}:(x.f?{src:stV(x.f),from:0}:x.old.src);
  for(let i=0;i+1<sp.length;i++)if(sp[i].plan)sp[i].plan[sp[i].plan.length-1].next=first(sp[i+1]);
  return window.stPre={N,hit,sp,first:first(sp[0]),at:performance.now()}}
@@ -2078,8 +2086,7 @@ window.TKPRESS=()=>TKB.press();
   if(show){const s=String(TKB.n);if(nm.textContent!==s)nm.textContent=s;nm.classList.toggle('pop',now-(TKB.pop||0)<90)}},33)}
 // ST 도중에 모드를 바꾸면: 아직 오지 않은 당첨 회전의 고지 방식을 새 모드로 다시 정함 (당첨 여부·카운트는 그대로)
 window.stRemode=async()=>{const L=window.stLive;if(!L||S.mode!=='rush')return false;const P=L.P,hi=P.hit;if(hi<0||hi<=L.i)return false;const wins=[];for(const w of STV.wins)if(await probe(w.src))wins.push(w);
- const c=P.N-1-hi,mk={totsu:'omedetou',rize:'rize',tsuki:'tsukiyama'}[window.STMODE||'def'],mw=mk&&wins.find(x=>x.k===mk),old=wins.length&&(mk?(mw&&Math.random()<.9?mw:null):(Math.random()<.20?wpick(wins.filter(x=>x.w>0),x=>x.w):null));
- if(old){const Fc=STP.F[c]||[];P.sp[hi]={old,f:(old.any||old.k==='tsukiyama')&&Fc.length?Fc[Math.floor(Math.random()*Fc.length)]:null,d:3+Math.random()*6}}else P.sp[hi]={plan:stPlan(c,true)};
+ const c=P.N-1-hi;P.sp[hi]=await stWinSp(c,wins);
  const first=x=>x.plan?{src:x.plan[0].src||stV(x.plan[0].n),from:x.plan[0].from||0}:(x.f?{src:stV(x.f),from:0}:x.old.src),pv=P.sp[hi-1];if(hi-1>L.i&&pv&&pv.plan)pv.plan[pv.plan.length-1].next=first(P.sp[hi]);return true};
 // 앞 영상(rush_in_st·st_continue)을 틀기 전에 부름: 다음 ST 가 무엇으로 시작할지 정하고 그 영상을 돌려줌(앞 영상이 도는 동안 미리 준비됨). ok = 앞 영상에 카운트 5 화면이 들어 있음
 async function stAhead(ok){
