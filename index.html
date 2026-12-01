@@ -2594,6 +2594,8 @@ window.__mobDev=/iP(hone|ad|od)|Android|Mobi/i.test(navigator.userAgent)||(navig
  addEventListener('pointerdown',e=>{if(P.classList.contains('on')&&!P.contains(e.target)&&e.target!==anchor&&!(anchor&&anchor.contains(e.target)))P.classList.remove('on')},true);
  addEventListener('resize',place);addEventListener('scroll',place,true);const am=applyMute;applyMute=function(){am.apply(this,arguments);if(P.classList.contains('on'))paint()}})();
 </script><style id="realcss">
+#gvT{flex:none!important;position:relative;align-self:center;width:62px;height:22px;border-radius:11px;background:#2a2a30;box-shadow:inset 0 0 0 1px #3a3a44;cursor:pointer;user-select:none;-webkit-user-select:none;font:800 9.5px system-ui,sans-serif;color:#77777f;transition:background .2s}#gvT[hidden]{display:none!important}#gvT span{position:absolute;top:0;line-height:22px;width:50%;text-align:center}#gvT span:first-child{left:0}#gvT span:nth-child(2){right:0}#gvT i{position:absolute;top:2px;left:2px;width:30px;height:18px;border-radius:9px;background:#f4f4f6;box-shadow:0 1px 3px rgba(0,0,0,.45);color:#26262c;font-style:normal;line-height:18px;text-align:center;transition:transform .22s cubic-bezier(.3,.7,.3,1)}#gvT.all{background:#3a2f18;box-shadow:inset 0 0 0 1px #6b5526}#gvT.all i{transform:translateX(28px)}#gCv.gv7{touch-action:pan-y;cursor:grab}#gCv.gv7:active{cursor:grabbing}
+
 #wcol #wReal{position:relative;overflow:hidden;letter-spacing:.14em;font-size:12px;color:#f4f4f6;background:linear-gradient(180deg,#3a3a40 0%,#18181c 46%,#050506 54%,#121215 100%);border-color:#6a6a74;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.6)}
 #wcol #wReal:hover{border-color:#b9b9c4;background:linear-gradient(180deg,#44444b 0%,#1d1d22 46%,#08080a 54%,#16161a 100%)}
 #wcol #wReal.act{border-color:#ff5364;color:#ffe3e6;font-variant-numeric:tabular-nums;letter-spacing:0}
@@ -2668,7 +2670,7 @@ window.__mobDev=/iP(hone|ad|od)|Android|Mobi/i.test(navigator.userAgent)||(navig
 #rRank .cg,#rRes .cg{color:#7fe0a8} </style><style>#rkNote{position:fixed;left:50%;top:10px;z-index:500;max-width:min(92vw,470px);padding:9px 16px;border-radius:999px;background:rgba(14,10,12,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 13px/1.35 "Noto Sans KR",system-ui,sans-serif;box-shadow:0 0 0 1px var(--nc) inset,0 6px 24px rgba(0,0,0,.55),0 0 18px var(--ng);transform:translate(-50%,-160%);opacity:0;transition:transform .38s cubic-bezier(.2,.9,.3,1.15),opacity .3s;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #rkNote.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}#rkNote em{font-style:normal;font-weight:900;color:var(--nc)}#rkNote b{font-weight:800}#rkNote i{font-style:normal;margin-right:6px}#rkNote small{margin-left:6px;color:rgba(255,255,255,.55);font-size:11px}
 #rkNote.cash{--nc:#ffd76a;--ng:rgba(255,200,80,.35)}#rkNote.spins{--nc:#ff6b78;--ng:rgba(255,50,70,.35)}#rkNote.ichi{--nc:#e6ebf2;--ng:rgba(210,225,245,.3)}#rkNote.me{background:linear-gradient(90deg,rgba(60,40,8,.95),rgba(14,10,12,.92))}
-#wRstRow{display:flex;gap:4px}#wRstRow>button{flex:1;width:auto!important;min-width:0}#wcol #wNote{height:22px;font-size:10.5px;font-weight:600;border-color:#3a1c22!important;color:#a8868b!important;background:transparent!important}#wcol #wNote.off{color:#6a5a5d!important}body.mBg #wNote,body.mBg #wRstRow{display:none!important}
+#wRstRow{display:flex;gap:4px}#wRstRow>button{flex:1;width:auto!important;min-width:0}#wcol #wNote{height:22px;font-size:10.5px;font-weight:600;border-color:#3a1c22!important;color:#a8868b!important;background:transparent!important}#wcol #wNote.off{color:#6a5a5d!important}body.mBg #wNote{display:none!important}body.mBg #wRstRow{justify-content:flex-end}
 </style><style>#rRankL li b,#rPod b{padding:10px 12px;margin:-10px -12px}#rRankL li b{flex:0 1 auto;min-width:0}#rRankL li span.v{margin-left:auto}#rRank .rc{flex:none;margin-left:6px;font-size:11px;font-weight:800;letter-spacing:0;text-shadow:none}#rRank .rc.up{color:#5fe39a}#rRank .rc.dn{color:#ff6b78}#rRank .rc.nw{color:#ffd76a;font-size:9.5px;padding:1px 4px;border-radius:4px;background:rgba(255,215,106,.14)}#rPod .rc{vertical-align:2px}#rRankL li .rc{margin-left:-2px}
 #rRankL{--tc:#ffd76a;--tb:rgba(255,215,106,.13)}#rRankL[data-rt=spins]{--tc:#ff6b78;--tb:rgba(255,70,85,.15)}#rRankL[data-rt=ichi]{--tc:#dfe5ee;--tb:rgba(220,228,240,.12)}#rRankL li.t10{position:relative;background:linear-gradient(90deg,var(--tb),transparent 75%)}#rRankL li.t10::before{content:'';position:absolute;left:0;top:-1px;bottom:0;width:3px;background:var(--tc)}#rRankL li.t10:first-child::before{top:0}#rRankL li.t10 i{color:var(--tc);font-weight:900}#rRankL li.t10.me{background:linear-gradient(90deg,var(--tb),rgba(255,210,122,.1))}   #rkNote .lv,#rRank .lv{display:inline-block;width:8px;height:8px;margin:0 6px 1px 0;border-radius:50%;background:#ff2b3d;vertical-align:middle;animation:lvP 1.8s ease-in-out infinite}@keyframes lvP{0%,100%{opacity:.75;box-shadow:0 0 2px 0 rgba(255,43,61,.5)}50%{opacity:1;box-shadow:0 0 8px 2px rgba(255,43,61,.85)}}#rRank b.gd,#rRank #rPod b.gd{color:#ffd76a!important;text-shadow:0 0 8px rgba(255,200,80,.35)} #rMe{margin:8px 0 0;padding:9px 12px;border-radius:12px;background:rgba(255,210,122,.1);box-shadow:inset 0 0 0 1px rgba(255,210,122,.25);font-size:12.5px;line-height:1.55}#rMe:empty{display:none}#rMe b{color:#ffd27a}#rMe u{text-decoration:none;color:rgba(255,255,255,.55)}
 #rTop{display:flex;align-items:center;gap:9px;margin:0 0 8px;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(255,215,106,.16),rgba(255,215,106,.03));font-size:12.5px;line-height:1.5;cursor:pointer}#rTop .cr{flex:none;width:26px;height:26px;color:#ffd76a}#rTop:empty{display:none}#rTop b{color:#ffe9a8}
@@ -2997,15 +2999,34 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
    if(o.base&&segs.length>1){x.save();x.setLineDash([4,4]);x.strokeStyle=o.base;x.lineWidth=1;x.beginPath();x.moveTo(xa,y0);x.lineTo(xb,y0);x.stroke();x.restore()}
    const st=(top,bot,col)=>{x.save();x.beginPath();x.rect(xa,top,xb-xa,bot-top);x.clip();x.lineWidth=o.lw;x.lineJoin='round';x.strokeStyle=col;path();x.stroke();x.restore()};
    st(o.st,y0,'#7fe0a8');st(y0,o.sb,'#ff8a9a')})}
- const _gd=gDraw;gDraw=function(){_gd.apply(this,arguments);const c=q('gCv');if(!c)return;const x=c.getContext('2d'),W=c.width,H=c.height,g=(S.g&&S.g.length?S.g:[[0,0]]),pl=6,pr=6,pt=24,pb=8,x1=Math.max(1,g[g.length-1][0]);
-  let lo=0,hi=0;for(const p of g){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}const mx=hi,mn=lo;if(hi-lo<1000){hi+=500;lo-=500}
-  const X=v=>pl+(W-pl-pr)*v/x1,Y=v=>pt+(H-pt-pb)*(hi-v)/(hi-lo),y0=Y(0),path=()=>{x.beginPath();g.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])))};
-  const area=(top,bot,far,rgb)=>{if(Math.abs(far-y0)<2)return;x.save();x.beginPath();x.rect(pl,top,W-pl-pr,bot-top);x.clip();const gr=x.createLinearGradient(0,y0,0,far);gr.addColorStop(0,'rgba('+rgb+',.04)');gr.addColorStop(1,'rgba('+rgb+',.8)');x.fillStyle=gr;path();x.lineTo(X(g[g.length-1][0]),y0);x.lineTo(X(g[0][0]),y0);x.closePath();x.fill();x.restore()};
+ /* 그래프 보기 (구울 챌린지): 최근 7일 = 7 DAY 폭, 가로로 끌어서 지난 날 보기 / 전체 기간 = 처음부터, DAY 가 15개를 넘으면 DAY 선은 7일마다만 */
+ let GV='7d',GOFF=0;try{GV=localStorage.getItem('g999GV')||'7d'}catch(e){}
+ const gvBox=document.createElement('div');gvBox.id='gvT';gvBox.setAttribute('role','switch');gvBox.title='그래프 기간: 최근 7일 / 전체';gvBox.innerHTML='<span>7D</span><span>ALL</span><i></i>';
+ const gvPaint=()=>{const on=!!(R.on&&R.days&&R.days.length);gvBox.hidden=!on;gvBox.classList.toggle('all',GV==='all');gvBox.setAttribute('aria-checked',GV==='all');const k=gvBox.querySelector('i');if(k)k.textContent=GV==='all'?'ALL':'7D';const c=q('gCv');if(c)c.classList.toggle('gv7',on&&GV==='7d')};
+ gvBox.addEventListener('click',()=>{GV=GV==='all'?'7d':'all';GOFF=0;try{localStorage.setItem('g999GV',GV)}catch(_){}gvPaint();gDraw()});
+ setTimeout(()=>{const c=q('gCv');if(!c)return;const row=q('wRstRow');if(row)row.appendChild(gvBox);else c.parentNode.insertBefore(gvBox,c);gvPaint();   /* 랭킹 알림 오른쪽 */
+  let dg=null;c.addEventListener('pointerdown',e=>{if(!c.classList.contains('gv7'))return;e.preventDefault();e.stopPropagation();dg={x:e.clientX,o:GOFF};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+  c.addEventListener('pointermove',e=>{if(!dg)return;const w=gWin();if(!w)return;const r=c.getBoundingClientRect(),sp=(w.xb-w.xa)/Math.max(1,r.width*(c.width-12)/c.width);GOFF=Math.max(0,Math.min(w.max,dg.o+(e.clientX-dg.x)*sp));gDraw()});
+  const up=()=>{dg=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)},0);
+ const gWin=()=>{const g=(S.g&&S.g.length?S.g:[[0,0]]),xe=g[g.length-1][0],Wd=7*DAYN;if(GV!=='7d'||!R.on||!R.days||!R.days.length||xe<=Wd)return null;
+  const max=xe-Wd,off=Math.min(GOFF,max),xb=xe-off;return {xa:xb-Wd,xb,max}};
+ const gSlice=(g,w)=>{if(!w)return g;const o=[[w.xa,gAt(g,w.xa)]];for(const p of g)if(p[0]>w.xa&&p[0]<w.xb)o.push(p);o.push([w.xb,gAt(g,w.xb)]);return o};
+ const _gd=gDraw;gDraw=function(){gvPaint();const full=(S.g&&S.g.length?S.g:[[0,0]]),w=gWin(),g=gSlice(full,w);
+  if(w){const keep=S.g;S.g=g.map(p=>[p[0]-w.xa,p[1]]);try{_gd.apply(this,arguments)}finally{S.g=keep}}else _gd.apply(this,arguments);
+  const c=q('gCv');if(!c)return;const x=c.getContext('2d'),W=c.width,H=c.height,pl=6,pr=6,pt=24,pb=8,xa=w?w.xa:0,x1=Math.max(xa+1,g[g.length-1][0]);
+  let lo=0,hi=0;for(const p of g){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}if(hi-lo<1000){hi+=500;lo-=500}
+  const X=v=>pl+(W-pl-pr)*(v-xa)/(x1-xa),Y=v=>pt+(H-pt-pb)*(hi-v)/(hi-lo);
   pnPaint(x,g,X,Y,{l:0,r:W,t:pt,b:H-pb,st:pt-2,sb:H,a0:.04,a1:.8,lw:2.5,base:'rgba(255,255,255,.22)'});
-  mini(g);
+  mini(full);
+  if(w){   /* 맨 위 글씨는 전체 기록 기준으로 다시: 총 수지(지금) · 최고 · 최저, 보고 있는 구간 */
+   const f=v=>(v>0?'+':'')+Math.round(v).toLocaleString(),cur=full[full.length-1][1];let fx=-Infinity,fn=Infinity;for(const p of full){if(p[1]>fx)fx=p[1];if(p[1]<fn)fn=p[1]}
+   x.clearRect(0,0,W,pt-2);x.fillStyle=window.MOBT?'rgba(0,0,0,.22)':'#000';x.fillRect(0,0,W,pt-2);x.textBaseline='alphabetic';
+   x.font='700 19px "Malgun Gothic",system-ui,sans-serif';x.textAlign='left';x.fillStyle=cur>=0?'#ffd27a':'#7fc4ff';x.fillText('총 수지 '+f(cur),pl,17);
+   x.textAlign='right';x.fillStyle='#8a8a8a';x.font='600 14px "Malgun Gothic",system-ui,sans-serif';x.fillText('최고 '+f(Math.max(0,fx))+'  최저 '+f(fn),W-pr,16)}
   if(!R.on||!R.days||!R.days.length)return;
+  const many=!w&&R.days.length>14;   /* 전체 기간 + DAY 가 많으면 7일마다(D8, D15, …)만 */
   x.save();x.setLineDash([5,5]);x.strokeStyle='#ff5364';x.fillStyle='#ff9aa6';x.lineWidth=1.2;x.font='600 12px sans-serif';x.textAlign='left';x.textBaseline='top';
-  R.days.forEach((d,i)=>{const px=X(d);x.beginPath();x.moveTo(px,pt);x.lineTo(px,H-pb);x.stroke();x.fillText('D'+(i+2),px+3,pt+1)});x.restore()};
+  R.days.forEach((d,i)=>{const n=i+2;if(many&&(n-1)%7)return;if(d<xa||d>x1)return;const px=X(d);x.beginPath();x.moveTo(px,pt);x.lineTo(px,H-pb);x.stroke();x.fillText('D'+n,px+3,pt+1)});x.restore()};
  /* ── 모바일: 꺼내 둔 작은 그래프 (위젯을 접어도 보임). 오른쪽 아래에 현재 회전수 / 총 회전수 ── */
  let GF=false;try{GF=localStorage.getItem('g999GF')==='1'}catch(e){}
  function mini(g){const c=q('gFloat');if(!c||!GF)return;const x=c.getContext('2d'),W=c.width,H=c.height,pl=4,pr=4,pt=30,pb=30,x1=Math.max(1,g[g.length-1][0]);let lo=0,hi=0;for(const p of g){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}const mx=hi,mn=lo;if(hi-lo<1000){hi+=500;lo-=500}
