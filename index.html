@@ -3186,11 +3186,18 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
 #admP input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:15px!important;height:15px!important;padding:0!important;margin:0;accent-color:#ff5364}
 #admP .det .row{justify-content:flex-start}#admP .det{position:sticky;left:0;max-width:calc(100vw - 50px);box-sizing:border-box}#admP th.n{text-align:right}
 #admP td.dt{max-width:340px;overflow:hidden;text-overflow:ellipsis;color:#aab}
+#admP .dv{display:inline-flex;margin-left:10px;border:1px solid #3a3a46;border-radius:9px;overflow:hidden}#admP .dv button{border:0;border-radius:0;padding:5px 12px;font-weight:700}#admP .dv button.on{background:#3b2f12;color:#ffd76a}#admP.o2 .dv button.on{background:#4a2208;color:#ff9a3c}
+#admP.o2 .hd b{color:#ff9a3c}#admP.o2 button.on{background:#3a1d0a;border-color:#ff9a3c;color:#ff9a3c}#admP.o2 .hd{border-bottom-color:#5a2a10}
+#admP .rr{padding:7px 10px;border-bottom:1px solid #1f1f27;cursor:pointer}#admP .rr:hover,#admP .rr.on{background:#1d1510}#admP #repD h4{margin:14px 0 6px;color:#ff9a3c}#admP pre.rp{white-space:pre-wrap;word-break:break-all;font:11px/1.4 ui-monospace,Menlo,monospace;color:#cbbfb3;background:#111117;padding:8px;border-radius:6px;max-height:320px;overflow:auto}
 </style>
 <div id="admP" hidden></div>
 <script>(()=>{
  /* ── 관리 페이지: 주소 끝에 #admin. 비밀번호는 서버에서 확인하고, 받은 열쇠(30일)를 이 기기에 둠 ── */
- const API='https://g999rank.bomullee88.workers.dev',P=document.getElementById('admP'),K='g999Adm';
+ /* 2026-12-06: 오른쪽 위 기기 전환(999 · 오니2). 오니2 = oni2rank Worker(같은 비밀번호 · 같은 관리 명령) + '버그 신고' 탭 */
+ const DEVS={'999':{api:'https://g999rank.bomullee88.workers.dev',k:'g999Adm',nm:'999'},oni2:{api:'https://oni2rank.bomullee88.workers.dev',k:'oni2AdmT',nm:'오니2'}},P=document.getElementById('admP');
+ let DEV=(()=>{try{return localStorage.getItem('g999AdmDev')==='oni2'?'oni2':'999'}catch(e){return '999'}})(),API=DEVS[DEV].api,K=DEVS[DEV].k;
+ const devSw=()=>'<span class="dv">'+Object.keys(DEVS).map(d=>'<button data-d="'+d+'"'+(d===DEV?' class="on"':'')+'>'+DEVS[d].nm+'</button>').join('')+'</span>';
+ const devArm=()=>{P.classList.toggle('o2',DEV==='oni2');P.querySelectorAll('.dv button').forEach(b=>b.onclick=()=>{if(b.dataset.d===DEV)return;DEV=b.dataset.d;API=DEVS[DEV].api;K=DEVS[DEV].k;try{localStorage.setItem('g999AdmDev',DEV)}catch(e){}if(TAB==='rep'&&DEV!=='oni2')TAB='stats';if(tok())shell();else login()})};
  const tok=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}},setTok=v=>{try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}};
  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const nf=v=>(+v||0).toLocaleString(),tm=t=>{if(!t)return '-';const d=new Date(+t),p=n=>String(n).padStart(2,'0');return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())};
@@ -3199,15 +3206,15 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
  const call=o=>post('/adm',Object.assign({t:tok()},o)).then(d=>{if(d&&d.error==='auth'){setTok('');login('열쇠가 만료됐어요. 다시 로그인해 주세요.')}return d});
  let TAB='stats',BD=null,MSG=null;
  const arm=(b,fn)=>{b.onclick=()=>{if(!b.classList.contains('arm')){const t=b.textContent;b.classList.add('arm');b.textContent='한 번 더 누르면 실행';b._t=setTimeout(()=>{b.classList.remove('arm');b.textContent=t},3000);return}clearTimeout(b._t);fn()}};
- function login(note){P.innerHTML='<div class="lg"><b style="font-size:18px;color:#ffd76a">999 관리</b><p style="color:#9a9aa8">비밀번호를 입력하세요</p><input id="admPw" type="password" inputmode="numeric" autocomplete="current-password"><div style="margin-top:10px"><button id="admGo">들어가기</button> <button id="admX">닫기</button></div><p class="msg" id="admLm">'+esc(note||'')+'</p></div>';
-  const i=document.getElementById('admPw'),m=document.getElementById('admLm'),go=()=>{m.textContent='확인 중…';post('/adm/login',{pw:i.value}).then(d=>{if(d&&d.ok){setTok(d.t);shell()}else if(d&&d.error==='locked')m.textContent='여러 번 틀려서 잠겼어요. '+Math.ceil(d.wait/60000)+'분 뒤에 다시 해 주세요.';else if(d&&d.error==='pw')m.textContent='비밀번호가 틀렸어요'+(d.left>0?' (남은 기회 '+d.left+'번)':' (1시간 잠김)');else m.textContent='서버에 연결하지 못했어요'})};
-  document.getElementById('admGo').onclick=go;i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()});document.getElementById('admX').onclick=close;setTimeout(()=>i.focus(),50)}
- function shell(){P.innerHTML='<div class="hd"><b>999 관리</b><button id="admRf">새로고침</button><button id="admLo">로그아웃</button><button id="admCl">닫기</button></div><div class="tb">'+[['stats','통계'],['live','진행 중인 판'],['dev','기기 검색·차단'],['cheat','치팅 로그'],['pace','당첨 속도'],['cout','익절 분석'],['words','닉네임·금지어']].map(x=>'<button data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="bd"><div class="msg" id="admM"></div><div id="admB"></div></div>';
+ function login(note){P.innerHTML='<div class="hd" style="border:0"><span style="margin-right:auto"></span>'+devSw()+'</div><div class="lg"><b style="font-size:18px;color:'+(DEV==='oni2'?'#ff9a3c':'#ffd76a')+'">'+DEVS[DEV].nm+' 관리</b><p style="color:#9a9aa8">비밀번호를 입력하세요</p><input id="admPw" type="password" inputmode="numeric" autocomplete="current-password"><div style="margin-top:10px"><button id="admGo">들어가기</button> <button id="admX">닫기</button></div><p class="msg" id="admLm">'+esc(note||'')+'</p></div>';
+  const i=document.getElementById('admPw'),m=document.getElementById('admLm'),go=()=>{m.textContent='확인 중…';const pw=i.value;post('/adm/login',{pw}).then(d=>{if(d&&d.ok){setTok(d.t);Object.keys(DEVS).forEach(o=>{if(o===DEV)return;let has='';try{has=localStorage.getItem(DEVS[o].k)||''}catch(e){}if(!has)fetch(DEVS[o].api+'/adm/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pw})}).then(r=>r.json()).then(x=>{if(x&&x.ok)try{localStorage.setItem(DEVS[o].k,x.t)}catch(e){}}).catch(()=>{})});shell()}else if(d&&d.error==='locked')m.textContent='여러 번 틀려서 잠겼어요. '+Math.ceil(d.wait/60000)+'분 뒤에 다시 해 주세요.';else if(d&&d.error==='pw')m.textContent='비밀번호가 틀렸어요'+(d.left>0?' (남은 기회 '+d.left+'번)':' (1시간 잠김)');else m.textContent='서버에 연결하지 못했어요'})};
+  document.getElementById('admGo').onclick=go;i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()});document.getElementById('admX').onclick=close;devArm();setTimeout(()=>i.focus(),50)}
+ function shell(){P.innerHTML='<div class="hd"><b>'+DEVS[DEV].nm+' 관리</b><button id="admRf">새로고침</button><button id="admLo">로그아웃</button><button id="admCl">닫기</button>'+devSw()+'</div><div class="tb">'+[['stats','통계'],['live','진행 중인 판'],['dev','기기 검색·차단'],['cheat','치팅 로그'],['pace','당첨 속도'],['cout','익절 분석'],['words','닉네임·금지어']].concat(DEV==='oni2'?[['rep','버그 신고']]:[]).map(x=>'<button data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="bd"><div class="msg" id="admM"></div><div id="admB"></div></div>';
   BD=document.getElementById('admB');MSG=document.getElementById('admM');
   P.querySelectorAll('.tb button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;show()});
-  document.getElementById('admRf').onclick=show;document.getElementById('admCl').onclick=close;arm(document.getElementById('admLo'),()=>{setTok('');login('로그아웃했어요')});show()}
+  document.getElementById('admRf').onclick=show;document.getElementById('admCl').onclick=close;arm(document.getElementById('admLo'),()=>{setTok('');login('로그아웃했어요')});devArm();show()}
  let NOTE='',NT=0;const say=t=>{if(MSG)MSG.textContent=(NOTE?'✔ '+NOTE+(t?'  ·  ':''):'')+(t||'')};
- function show(){P.querySelectorAll('.tb button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));say('불러오는 중…');BD.innerHTML='';({stats,live,dev:devs,cheat,pace,cout,words})[TAB]()}
+ function show(){P.querySelectorAll('.tb button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));say('불러오는 중…');BD.innerHTML='';({stats,live,dev:devs,cheat,pace,cout,words,rep})[TAB]()}
  function stats(){call({op:'stats'}).then(d=>{if(!d.ok)return say('불러오지 못했어요');say('');const r=d.r||{},c=(t,v)=>'<div class="card"><i>'+t+'</i><em>'+nf(v)+'</em></div>';
   BD.innerHTML=c('전체 기기',r.dev)+c('최근 24시간 기록한 기기',r.day)+c('지금 진행 중(15분 안)',r.live)+c('서버 지갑 판을 쓴 기기',r.sv)+c('최근 24시간 시작한 판',d.runs24)+c('차단된 기기',r.ban)+c('최근 24시간 로그',d.cheat24)})}
  const tags=r=>(r.ban?'<span class="tag t-b">차단</span>':'')+(r.lts&&Date.now()-r.lts<900000?'<span class="tag t-l">진행 중</span>':'')+(r.sv?'<span class="tag t-s">서버판</span>':'');
@@ -3233,13 +3240,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
   const qi=document.getElementById('admQ'),again=()=>{BD.innerHTML='';devs()};qi.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){LQ=qi.value.trim();LC='';again()}});
   document.getElementById('admS').onclick=()=>{LQ=qi.value.trim();LC='';again()};bar.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{LC=b.dataset.c;LQ='';again()});
   const o=LQ?{op:'find',q:LQ}:{op:'top',col:LC||'spins'};call(o).then(d=>{if(!d.ok)return say('불러오지 못했어요');say(d.rows.length+'개 · 줄을 누르면 차단·기록 지우기·닉네임 변경');table(d.rows,{again})})}
- function cheat(){call({op:'cheat'}).then(d=>{if(!d.ok)return say('불러오지 못했어요');say('최근 300개');const t=document.createElement('table');t.innerHTML='<thead><tr><th>시각</th><th>닉네임</th><th>이유</th><th>값</th><th>기기</th></tr></thead><tbody>'+d.rows.map(r=>'<tr><td>'+tm(r.ts)+' <span style="color:#666">'+ago(r.ts)+'</span></td><td>'+esc(r.nick)+'</td><td>'+esc(r.why)+'</td><td class="dt" title="'+esc(r.data)+'">'+esc(r.data)+'</td><td style="color:#777">'+esc(String(r.id||'').slice(0,8))+'</td></tr>').join('')+'</tbody>';BD.appendChild(t);
+ function cheat(){call({op:'cheat'}).then(d=>{if(!d.ok)return say('불러오지 못했어요');d.rows=d.rows.filter(r=>r.why!=='hit cut by reload (info)');say('최근 '+d.rows.length+'개 (새로고침으로 당첨을 끊은 기록 "hit cut by reload" 는 빼고 보여요)');const t=document.createElement('table');t.innerHTML='<thead><tr><th>시각</th><th>닉네임</th><th>이유</th><th>값</th><th>기기</th></tr></thead><tbody>'+d.rows.map(r=>'<tr><td>'+tm(r.ts)+' <span style="color:#666">'+ago(r.ts)+'</span></td><td>'+esc(r.nick)+'</td><td>'+esc(r.why)+'</td><td class="dt" title="'+esc(r.data)+'">'+esc(r.data)+'</td><td style="color:#777">'+esc(String(r.id||'').slice(0,8))+'</td></tr>').join('')+'</tbody>';BD.appendChild(t);
   t.querySelectorAll('td.dt').forEach(c=>c.onclick=()=>{c.style.whiteSpace=c.style.whiteSpace==='normal'?'':'normal';c.style.maxWidth=c.style.maxWidth?'':'none'})})}
 
  let PD=7;
  function pace(){const bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px';bar.innerHTML=[1,3,7,30].map(d=>'<button data-d="'+d+'"'+(PD===d?' class="on"':'')+'>최근 '+d+'일</button>').join('');BD.appendChild(bar);bar.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{PD=+b.dataset.d;show()});
   call({op:'pace',days:PD}).then(d=>{if(!d.ok)return say('불러오지 못했어요');say('당첨 연출에 걸린 시간(서버가 잰 값). 기록만 하고 아무도 막지 않아요. 사람이 SKIP을 연타해도 나오는 가장 짧은 시간을 보고, 그보다 훨씬 짧은 기록(봇 의심)을 찾는 용도예요.');
-   const nm=k=>k==='c'?'차지 300':k==='z'?'3000 (RUSH 실패)':k[0]==='R'?'7500 + RUSH · ST 당첨 '+k.slice(1)+(k.slice(1)==='5'?'회 이상':'회'):'차지 → RUSH · ST 당첨 '+k.slice(1)+(k.slice(1)==='5'?'회 이상':'회'),sec=v=>v==null?'-':(v/1000).toFixed(1)+'초',ord=k=>({c:0,z:1})[k]??(k[0]==='R'?10+ +k.slice(1):20+ +k.slice(1));
+   const nm=k=>DEV==='oni2'?((k[0]==='R'||k[0]==='C')&&/^\d$/.test(k.slice(1))?k[0]+' · RUSH 당첨 '+k.slice(1)+(k.slice(1)==='5'?'회 이상':'회'):k):k==='c'?'차지 300':k==='z'?'3000 (RUSH 실패)':k[0]==='R'?'7500 + RUSH · ST 당첨 '+k.slice(1)+(k.slice(1)==='5'?'회 이상':'회'):'차지 → RUSH · ST 당첨 '+k.slice(1)+(k.slice(1)==='5'?'회 이상':'회'),sec=v=>v==null?'-':(v/1000).toFixed(1)+'초',ord=k=>({c:0,z:1})[k]??(k[0]==='R'?10+ +k.slice(1):20+ +k.slice(1));
    const G=d.groups.sort((a,b)=>ord(a.key)-ord(b.key));if(!G.length){BD.insertAdjacentHTML('beforeend','<p style="color:#888">아직 기록이 없어요. 서버 지갑 판에서 당첨이 나올 때마다 쌓여요.</p>');return}
    const t=document.createElement('table');t.innerHTML='<thead><tr><th>당첨 종류</th><th class="n">건수</th><th class="n">가장 빠름</th><th class="n">하위 5%</th><th class="n">중앙값</th><th>닉네임별 가장 빠른 기록</th></tr></thead><tbody>'+G.map(g=>'<tr><td>'+nm(g.key)+'</td><td class="n">'+g.n+(g.b?' <span style="color:#666" title="중간 보고 없이 지나가 정확히 못 잰 건수">+'+g.b+'</span>':'')+'</td><td class="n">'+sec(g.min)+'</td><td class="n">'+sec(g.p5)+'</td><td class="n">'+sec(g.med)+'</td><td class="dt" style="max-width:none">'+g.fast.map(f=>esc(f.nick)+' '+sec(f.dt)).join(', ')+'</td></tr>').join('')+'</tbody>';BD.appendChild(t);
    BD.insertAdjacentHTML('beforeend','<p style="color:#888;font-size:12px;margin-top:10px">시간 = 그 당첨을 받은 요청부터 다음 회전을 요청할 때까지. 회색 +숫자는 당첨 직후 보고 없이 다음 회전까지 한 번에 보고돼 정확히 못 잰 건수예요(통계에서 뺌).</p>')})}
@@ -3252,6 +3259,35 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
   BD.innerHTML='<div style="margin-bottom:8px">'+d.base.map(w=>'<span class="wd b">'+esc(w)+'</span>').join('')+d.extra.map(w=>'<span class="wd">'+esc(w)+' <button data-w="'+esc(w)+'" style="padding:0 5px">×</button></span>').join('')+'</div><input id="admW" placeholder="추가할 금지어" maxlength="12" style="width:140px"> <button id="admWa">추가</button><p style="color:#888;font-size:12px">회색은 기본 금지어(코드에 고정), 흰색은 여기서 추가한 금지어예요.</p>';
   const wi=document.getElementById('admW'),add=()=>{const w=wi.value.trim();if(!w)return;call({op:'addword',w}).then(r=>{say(r.ok?'추가했어요':'실패');words()})};wi.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')add()});document.getElementById('admWa').onclick=add;
   BD.querySelectorAll('[data-w]').forEach(b=>arm(b,()=>call({op:'delword',w:b.dataset.w}).then(r=>{say(r.ok?'뺐어요':'실패');words()})))})}
+ /* 버그 신고(오니2 게임의 '신고' 버튼) — oni2rank /adm op reports·report·repst·repdel */
+ let RU=false,RSEL=null;
+ const rd=t=>{const d=new Date(+t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.toTimeString().slice(0,8)};
+ const rtb=rows=>'<table style="width:auto">'+rows.map(r=>'<tr>'+r.map(c=>'<td style="white-space:normal;vertical-align:top">'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+ function rep(){BD.innerHTML='<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1 1 320px;min-width:280px;max-width:520px"><div class="row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="repU"'+(RU?' checked':'')+'> 안 본 것만</label></div><div id="repL"></div></div><div id="repD" style="flex:2 1 420px;min-width:300px"><p style="color:#888">왼쪽에서 신고를 고르세요.</p></div></div>';
+  document.getElementById('repU').onchange=e=>{RU=e.target.checked;paintR()};
+  call({op:'reports',n:300}).then(d=>{if(!d.ok)return say('불러오지 못했어요');REPS=d.rows||[];say('신고 '+(d.n||REPS.length)+'건 · 안 본 것 '+(d.unread||0)+'건. 줄을 누르면 자세히(열면 확인함으로 바뀜)');paintR();if(RSEL)repShow(RSEL)})}
+ let REPS=[];
+ function paintR(){const L=document.getElementById('repL');if(!L)return;const rows=REPS.filter(r=>!RU||!r.st);
+  L.innerHTML=rows.length?rows.map(r=>'<div class="rr'+(RSEL===r.rid?' on':'')+'" data-r="'+r.rid+'">'+(r.st?'':'<span style="color:#ff5a2a">● </span>')+'<b style="color:#ff9a3c">'+esc(r.kind)+'</b> <span style="color:#888;font-size:11px">'+rd(r.ts)+' · '+esc(r.build)+' · '+Math.round((r.n||0)/1024)+'KB</span><br>'+esc((r.text||'(설명 없음)').slice(0,120))+'</div>').join(''):'<p style="color:#888">신고가 없어요.</p>';
+  L.querySelectorAll('.rr').forEach(el=>el.onclick=()=>repShow(+el.dataset.r))}
+ function repShow(rid){RSEL=rid;paintR();const D=document.getElementById('repD');if(!D)return;D.innerHTML='불러오는 중…';
+  call({op:'report',rid}).then(j=>{if(!j.ok){D.textContent='없어요';return}const r=j.r;let d={};try{d=JSON.parse(r.data||'{}')}catch(e){}
+   const at=d.at||r.ts,rel=t=>((t-at)/1000).toFixed(1)+'초';
+   let h='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:15px;color:#ff9a3c">'+esc(r.kind)+'</b><span style="flex:1;color:#9a9aa8">'+rd(r.ts)+' · 판 '+esc(r.build)+' · '+esc(d.app||'')+' · '+esc(d.scr||'')+'</span><button id="repS">'+(r.st?'안 본 것으로':'확인함')+'</button><button class="red" id="repDel">삭제</button></div>';
+   h+='<p style="font-size:14px;white-space:pre-wrap">'+esc(r.text||'(설명 없음)')+'</p>';
+   if(d.lcd&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.lcd))h+='<img src="'+d.lcd+'" style="width:240px;border-radius:6px;border:1px solid #3a3a46" alt="액정">';
+   const s=d.st||{};h+='<h4>상태</h4>'+rtb([['상태',esc(s.state)],['모드',esc(s.mode)],['회전',esc(s.rot)],['RUSH 남은',esc(s.left)],['연',esc(s.chain)],['자동',esc(s.auto)+' x'+esc(s.spd)],['지금 연출',esc(d.now?d.now.label+' ('+(+d.now.t||0).toFixed(1)+'초) '+d.now.file:'없음')]]);
+   if(Array.isArray(d.route))h+='<h4>지금 길</h4>'+rtb(d.route.map((l,i)=>[i+1,esc(l)]));
+   if(Array.isArray(d.hist)&&d.hist.length)h+='<h4>최근 연출·입력 (신고 시점 기준)</h4>'+rtb(d.hist.slice().reverse().map(x=>[rel(x.t),esc(x.k),x.k==='clip'?'<span style="color:#8fd">'+esc(x.f)+' '+esc(x.a)+'~'+esc(x.b)+'</span>':'',esc(x.l||(x.at!=null?'@'+x.at+'초':'')+(x.k==='spin'?(x.hit?'당첨':'리치'):'')),esc(x.mse||''),x.ms!=null?esc(x.ms)+'ms':'',esc(x.st||'')]));
+   if(Array.isArray(d.stall)&&d.stall.length)h+='<h4>멈춤 기록</h4>'+rtb(d.stall.map(x=>[esc(x.t),esc(x.ms)+'ms',esc(x.sk),esc(x.lab),esc(x.lg)]));
+   if(Array.isArray(d.err)&&d.err.length)h+='<h4>오류</h4><pre class="rp">'+esc(d.err.join('\n'))+'</pre>';
+   h+='<h4>영상 재생기 · MSE</h4>'+rtb([['재생기',esc(JSON.stringify(d.vid))],['MSE',esc((d.mse&&d.mse.on?'켜짐':'꺼짐')+(d.mse&&d.mse.mms?' · MMS':''))],['지금·예약',esc(JSON.stringify(d.mse&&d.mse.state))],['서비스 워커',esc(d.sw)],['미리 받기',esc(JSON.stringify(d.dl))]])+'<pre class="rp">'+esc(((d.mse&&d.mse.log)||[]).join('\n'))+'</pre>';
+   if(Array.isArray(d.gap)&&d.gap.length)h+='<h4>연출 전환 시간</h4><pre class="rp">'+esc(d.gap.map(g=>g.ms+'ms '+(g.pre?'이어짐 ':'')+g.label).join('\n'))+'</pre>';
+   h+='<h4>기기 · 설정</h4><pre class="rp">'+esc(d.ua||'')+'\n커스텀: '+esc(JSON.stringify(d.cust))+'</pre>';
+   D.innerHTML=h;
+   arm(document.getElementById('repS'),()=>call({op:'repst',rid,st:r.st?0:1}).then(()=>rep()));
+   arm(document.getElementById('repDel'),()=>call({op:'repdel',rid}).then(()=>{RSEL=null;rep()}));
+   if(!r.st)call({op:'repst',rid,st:1}).then(()=>{const x=REPS.find(x=>x.rid===rid);if(x)x.st=1;paintR()})})}
  function open(){P.hidden=false;if(tok())shell();else login()}
  function close(){P.hidden=true;P.innerHTML='';if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)}
  P.addEventListener('keydown',e=>e.stopPropagation());P.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});P.addEventListener('pointerdown',e=>e.stopPropagation());
