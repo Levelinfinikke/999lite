@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.BUILD="98bfdb833840"</script>
+<script>window.BUILD="7b42e99d3c05"</script>
 <script>/* 영상 저장소 주소(비어 있으면 이 사이트의 videos/). 영상 태그에 videos/….mp4 를 넣으면 이 주소가 앞에 붙음 */
 window.VBASE="https://pub-8c9947559127422da866e6c25b1c8792.r2.dev/";window.VDIR="videos/";window.MSESETS=["265"];(function(){const B=window.VBASE;if(!B)return;
  /* H.265 를 못 트는 브라우저는 H.264 로 만든 같은 영상(videos264/)을 씀. 주소 끝에 ?h264=1 을 붙이면 강제로 H.264, ?h264=0 이면 해제 */
@@ -2712,7 +2712,7 @@ window.__mobDev=/iP(hone|ad|od)|Android|Mobi/i.test(navigator.userAgent)||(navig
 .rkTi h3{white-space:nowrap}
 .rkL{justify-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
 #rkBust{font:700 10px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#ff9aa6;white-space:nowrap;padding-left:2px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.6)}   /* 2026-12-07: 시즌 남은 시간 위에 이번 시즌 총 파산 횟수 */
-#rkHouse{font:700 10px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#7fe0a8;white-space:nowrap;padding-left:2px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.6)}#rkHouse[hidden]{display:none}#rkHouse .cg{color:#7fe0a8}   /* 2026-12-08: 파산 횟수 아래 업장 수익 */
+#rkHouse{font:700 10px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#7fe0a8;white-space:nowrap;padding-left:2px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.6)}#rkHouse[hidden]{display:none}#rkHouse .cg{color:#7fe0a8}#rkHouse .hneg{color:#ff8a9a}   /* 2026-12-08: 파산 횟수 아래 업장 수익 */
 #rkCd{justify-self:start;font:600 10.5px/1.25 ui-monospace,Menlo,Consolas,monospace;color:#ffc2c9;background:rgba(0,0,0,.38);border:1px solid rgba(255,83,100,.38);border-radius:8px;padding:3px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #rRank #rkHof{justify-self:end;display:inline-flex;align-items:center;gap:3px;min-width:0;height:auto;padding:3px 8px;border-radius:12px!important;font:700 10.5px/1.25 "Noto Sans KR",system-ui,sans-serif;color:#ffd76a;background:linear-gradient(180deg,#3b2f12,#1e1606)!important;border:1px solid #b8913a!important;box-shadow:0 0 8px rgba(255,200,80,.18);white-space:nowrap;letter-spacing:0}
 #rRank #rkHof:hover{box-shadow:0 0 12px rgba(255,200,80,.4)}
@@ -2916,7 +2916,7 @@ window.__mobDev=/iP(hone|ad|od)|Android|Mobi/i.test(navigator.userAgent)||(navig
  const nm=r=>{const b=el('b',(RT==='cash'||RT==='spins')&&!r.l?'gd':'',r.n);if(r.l){const d=el('span','lv');d.title='진행 중';b.prepend(d)}return b};   /* 최고 익절: 진행 중 = 빨간 점(천천히 빛남), 익절 끝 = 금색 닉네임 */
  const paintRank=()=>{{const e=q('rkBust'),n=RD&&RD.bust;if(e){e.hidden=typeof n!=='number';if(!e.hidden)e.textContent='파산 '+n.toLocaleString()+'회'}}   /* 이번 시즌 총 파산 횟수(서버 /rank 의 bust, 2026-12-07) */
   {const b=q('rkBust'),n=RD&&RD.house;let e=q('rkHouse');if(!e&&b){e=document.createElement('span');e.id='rkHouse';e.title='이번 시즌 업장 수익(모든 플레이어가 잃은 만큼, 구슬당 3.57엔, 1분마다 갱신)';b.after(e)}
-   if(e){e.hidden=typeof n!=='number';if(!e.hidden)e.innerHTML='<span class="cg">업장 수익 '+(n>=0?'+':'−')+Math.abs(n).toLocaleString()+'</span>'+UY}}   /* 업장 수익(서버 /rank 의 house, 엔, 2026-12-08) */
+   if(e){e.hidden=typeof n!=='number';if(!e.hidden)e.innerHTML='<span class="'+(n>=0?'cg':'hneg')+'">업장 수익 '+(n>=0?'+':'−')+Math.abs(n).toLocaleString()+'</span>'+UY}}   /* 업장 수익(서버 /rank 의 house, 엔, 2026-12-08) */
   const L=q('rRankL'),P=q('rPod'),M=q('rMe');L.textContent='';P.textContent='';M.textContent='';q('rRankT').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===RT));
   q('rRankGo').textContent='구울 챌린지 도전';q('rRankGo').hidden=!!R.on;q('rRankQ').hidden=!R.on;
   if(!RD){L.innerHTML='<p>…</p>';return}if(RD.err){L.innerHTML='<p>연결 실패</p>';return}
