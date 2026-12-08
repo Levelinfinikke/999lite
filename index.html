@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.BUILD="c8eca2b6766d"</script>
+<script>window.BUILD="f6113a14c662"</script>
 <script>/* 영상 저장소 주소(비어 있으면 이 사이트의 videos/). 영상 태그에 videos/….mp4 를 넣으면 이 주소가 앞에 붙음 */
 window.VBASE="https://pub-8c9947559127422da866e6c25b1c8792.r2.dev/";window.VDIR="videos/";window.MSESETS=["265"];(function(){const B=window.VBASE;if(!B)return;
  /* H.265 를 못 트는 브라우저는 H.264 로 만든 같은 영상(videos264/)을 씀. 주소 끝에 ?h264=1 을 붙이면 강제로 H.264, ?h264=0 이면 해제 */
@@ -2556,7 +2556,7 @@ q('wAh').onclick=()=>{if(q('wA').dataset.moved)return;if(mob&&document.body.clas
   x.strokeStyle='#39c2ff';x.lineWidth=2;x.lineJoin='round';x.beginPath();g.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke();
   const f=v=>(v>0?'+':'')+Math.round(v).toLocaleString(),cur=g[g.length-1][1];x.font='700 19px "Malgun Gothic",system-ui,sans-serif';
   x.textAlign='left';x.fillStyle=cur>=0?'#ffd27a':'#7fc4ff';x.fillText('총 수지 '+f(cur),pl,17);
-  x.textAlign='right';x.fillStyle='#8a8a8a';x.font='600 14px "Malgun Gothic",system-ui,sans-serif';{const tx='최고 '+f(hi>0?Math.max(...g.map(p=>p[1])):0)+'  최저 '+f(Math.min(...g.map(p=>p[1])));if(window.gTopR)window.gTopR(x,c,tx);else x.fillText(tx,W-pr,16)}};
+  };   /* 2026-12-08 사용자: 오른쪽 위 최고/최저 글씨 삭제 → 그래프 안 그 점에 직접(gMarks, 덮어 그린 뒤) */
  function paint(){if(!auto&&ai>=0){ai=-1;setSpd(1)}   // 다른 이유로 자동이 꺼졌으면 버튼도 맞춤
   q('wAuto').textContent=ai<0?'AUTO OFF':'AUTO x'+SP[ai];q('wAuto').classList.toggle('sel',ai>=0);q('wHyp').classList.toggle('sel',!!window.HYPER);q('wHyp').textContent=window.HYPER?'HYPER ON':'HYPER'}
  paint();setInterval(paint,250);draw();gDraw();
@@ -3032,7 +3032,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
    const st=(top,bot,col)=>{x.save();x.beginPath();x.rect(xa,top,xb-xa,bot-top);x.clip();x.lineWidth=o.lw;x.lineJoin='round';x.strokeStyle=col;path();x.stroke();x.restore()};
    st(o.st,y0,'#7fe0a8');st(y0,o.sb,'#ff8a9a')})}
  /* 그래프 보기 (구울 챌린지): 최근 7일 = 7 DAY 폭, 가로로 끌어서 지난 날 보기 / 전체 기간 = 처음부터, DAY 가 15개를 넘으면 DAY 선은 7일마다만 */
- window.gTopR=(x,c,txt)=>{const W=c.width,pr=6,pl=6,sw=q('gvT'),gw=sw&&!sw.hidden&&sw.classList.contains('ongr')&&c.clientWidth?(sw.offsetWidth+6)*W/c.clientWidth:0,g=S.g&&S.g.length?S.g:[[0,0]],cur=g[g.length-1][1];x.save();x.font='700 19px "Malgun Gothic",system-ui,sans-serif';const lw=x.measureText('총 수지 '+(cur>0?'+':'')+Math.round(cur).toLocaleString()).width+10;x.restore();const room=W-pr-gw-pl-lw,tw=x.measureText(txt).width;if(tw>room)x.font='600 '+Math.max(9,Math.floor(14*room/tw))+'px "Malgun Gothic",system-ui,sans-serif';x.fillText(txt,W-pr-gw,16)};   /* 그래프 맨 위 오른쪽 글씨: 7D/ALL 스위치 자리 비우고, 총 수지와 겹치면 줄임 */
+ window.gMarks=(x,g,X,Y,W,Hh,pt,pb,pl,pr)=>{if(!g||g.length<3)return;let a=g[0],b=g[0];for(const p of g){if(p[1]>a[1])a=p;if(p[1]<b[1])b=p}const f=v=>(v>0?'+':'')+Math.round(v).toLocaleString();
+  const one=(p,col,txt,up)=>{const px=X(p[0]),py=Y(p[1]);x.save();x.fillStyle=col;x.beginPath();x.arc(px,py,4.5,0,7);x.fill();x.font='700 18px "Malgun Gothic",system-ui,sans-serif';const tw=x.measureText(txt).width,tx=Math.min(Math.max(px-tw/2,pl),W-pr-tw);let ty=up?py-10:py+24;if(up&&ty-16<pt)ty=py+24;if(!up&&ty>Hh-pb)ty=py-10;x.textAlign='left';x.textBaseline='alphabetic';x.lineJoin='round';x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.85)';x.strokeText(txt,tx,ty);x.fillText(txt,tx,ty);x.restore()};
+  if(a[1]>0)one(a,'#ffd76a','최고 '+f(a[1]),true);if(b[1]<0)one(b,'#7fc4ff','최저 '+f(b[1]),false)};   /* 그래프 안 최고점·최저점에 점 + 글씨(2026-12-08) */
  let GV='7d',GOFF=0;try{GV=localStorage.getItem('g999GV')||'7d'}catch(e){}
  const gvBox=document.createElement('div');gvBox.id='gvT';gvBox.setAttribute('role','switch');gvBox.title='그래프 기간: 최근 7일 / 전체';gvBox.innerHTML='<span>7D</span><span>ALL</span><i></i>';
  const gvPaint=()=>{const on=!!(R.on&&R.days&&R.days.length);gvBox.hidden=!on;gvBox.classList.toggle('all',GV==='all');gvBox.setAttribute('aria-checked',GV==='all');const k=gvBox.querySelector('i');if(k)k.textContent=GV==='all'?'ALL':'7D';const c=q('gCv');if(c)c.classList.toggle('gv7',on&&GV==='7d')};
@@ -3055,7 +3057,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
    const f=v=>(v>0?'+':'')+Math.round(v).toLocaleString(),cur=full[full.length-1][1];let fx=-Infinity,fn=Infinity;for(const p of full){if(p[1]>fx)fx=p[1];if(p[1]<fn)fn=p[1]}
    x.clearRect(0,0,W,pt-2);x.fillStyle=window.MOBT?'rgba(0,0,0,.22)':'#000';x.fillRect(0,0,W,pt-2);x.textBaseline='alphabetic';
    x.font='700 19px "Malgun Gothic",system-ui,sans-serif';x.textAlign='left';x.fillStyle=cur>=0?'#ffd27a':'#7fc4ff';x.fillText('총 수지 '+f(cur),pl,17);
-   x.textAlign='right';x.fillStyle='#8a8a8a';x.font='600 14px "Malgun Gothic",system-ui,sans-serif';window.gTopR(x,c,'최고 '+f(Math.max(0,fx))+'  최저 '+f(fn))}
+   x.textAlign='right';x.fillStyle='#8a8a8a';x.font='600 14px "Malgun Gothic",system-ui,sans-serif';}
+  window.gMarks(x,g,X,Y,W,H,pt,pb,pl,pr);
   if(!R.on||!R.days||!R.days.length)return;
   const many=!w&&R.days.length>14;   /* 전체 기간 + DAY 가 많으면 7일마다(D8, D15, …)만 */
   x.save();x.setLineDash([5,5]);x.strokeStyle='#ff5364';x.fillStyle='#ff9aa6';x.lineWidth=1.2;x.font='600 12px sans-serif';x.textAlign='left';x.textBaseline='top';
