@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.BUILD="cf77f1403606"</script>
+<script>window.BUILD="8de63ff84bc6"</script>
 <script>/* 영상 저장소 주소(비어 있으면 이 사이트의 videos/). 영상 태그에 videos/….mp4 를 넣으면 이 주소가 앞에 붙음 */
 window.VBASE="https://pub-8c9947559127422da866e6c25b1c8792.r2.dev/";window.VDIR="videos/";window.MSESETS=["265"];(function(){const B=window.VBASE;if(!B)return;
  /* H.265 를 못 트는 브라우저는 H.264 로 만든 같은 영상(videos264/)을 씀. 주소 끝에 ?h264=1 을 붙이면 강제로 H.264, ?h264=0 이면 해제 */
@@ -2544,7 +2544,7 @@ q('wAh').onclick=()=>{if(q('wA').dataset.moved)return;if(mob&&document.body.clas
   x.fillStyle='#bbb';x.font='600 12px sans-serif';x.fillText('連続',17,y0+10*rh+14);
   L.forEach((e,i)=>{const cx=x0+i*cw+cw/2;x.fillStyle=e[2]?'#7cc6ff':'#fff';x.font='italic 700 17px sans-serif';x.fillText(e[2]&&e[1]<2?'C':e[1],cx,y0+10*rh+15);x.fillStyle='#ddd';x.font='italic 600 13px sans-serif';x.fillText(e[0],cx,y0+10*rh+32)})}
  // 좁은 위젯용 수지 그래프: 0선, 수지 곡선, 현재·최고·최저 값
- gDraw=function(){const c=q('gCv'),x=c.getContext('2d'),W=c.width,Hh=c.height,g=(S.g&&S.g.length?S.g:[[0,0]]),pl=6,pr=6,pt=24,pb=8;
+ gDraw=function(){const c=q('gCv'),x=c.getContext('2d'),W=c.width,Hh=c.height,g=(S.g&&S.g.length?S.g:[[0,0]]),pl=6,pr=6,pt=38,pb=8;
   let x1=Math.max(1,g[g.length-1][0]),lo=0,hi=0;for(const p of g){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}if(hi-lo<1000){hi+=500;lo-=500}
   const X=v=>pl+(W-pl-pr)*v/x1,Y=v=>pt+(Hh-pt-pb)*(hi-v)/(hi-lo);x.clearRect(0,0,W,Hh);x.fillStyle=window.MOBT?'rgba(0,0,0,.22)':'#000';x.fillRect(0,0,W,Hh);
   x.strokeStyle='#3a3a3a';x.lineWidth=1;x.setLineDash([4,4]);x.beginPath();x.moveTo(pl,Y(0));x.lineTo(W-pr,Y(0));x.stroke();x.setLineDash([]);
@@ -2713,7 +2713,7 @@ window.__mobDev=/iP(hone|ad|od)|Android|Mobi/i.test(navigator.userAgent)||(navig
 .rkL{justify-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
 #rkBust{font:700 10px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#ff9aa6;white-space:nowrap;padding-left:2px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.6)}   /* 2026-12-07: 시즌 남은 시간 위에 이번 시즌 총 파산 횟수 */
 #rkHouse{font:700 10px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#7fe0a8;white-space:nowrap;padding-left:2px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.6)}#rkHouse[hidden]{display:none}#rkHouse .cg{color:#7fe0a8}#rkHouse .hneg{color:#ff8a9a}   /* 2026-12-08: 파산 횟수 아래 업장 수익 */
-.rkCdRow{display:flex;justify-content:center;margin-top:5px}#rkCd{justify-self:auto;display:inline-flex;align-items:baseline;gap:5px}#rkCd .cdL{font-weight:600;opacity:.75}   /* 2026-12-08: 남은 시간은 제목 밑(글씨 크기는 그대로) */
+.rkCdRow{display:flex;justify-content:center;margin-top:5px}#rkCd{justify-self:auto;display:inline-flex;align-items:baseline}   /* 2026-12-08: 남은 시간은 제목 밑, 숫자만 크게 */
 #rkBust,#rkHouse{font:700 12px/1.3 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif!important;letter-spacing:0}.rkL{gap:2px}   /* 2026-12-08: 파산·업장 = 사이트 글꼴, 크게 */
 .gvHost{position:relative}.gvHost>#gCv{display:block}#gvT.ongr{position:absolute;top:1px;right:3px;width:50px;height:16px;border-radius:8px;font-size:8px;z-index:2}#gvT.ongr span{line-height:16px}#gvT.ongr i{top:1px;left:1px;width:25px;height:14px;border-radius:7px;line-height:14px}#gvT.ongr.all i{transform:translateX(23px)}   /* 2026-12-08: 7D/ALL 은 그래프 오른쪽 위 */
 #rkCd{justify-self:start;font:600 10.5px/1.25 ui-monospace,Menlo,Consolas,monospace;color:#ffc2c9;background:rgba(0,0,0,.38);border:1px solid rgba(255,83,100,.38);border-radius:8px;padding:3px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -2721,6 +2721,7 @@ window.__mobDev=/iP(hone|ad|od)|Android|Mobi/i.test(navigator.userAgent)||(navig
 #rRank #rkHof:hover{box-shadow:0 0 12px rgba(255,200,80,.4)}
 #rkHof svg,#rHof .hfH svg{width:13px;height:13px;flex:none}
 @media (max-width:400px){.rkTi h3{font-size:17px;letter-spacing:.08em}#rkCd,#rRank #rkHof{font-size:9.5px;padding:3px 5px}}
+#rRank #rkCd{font-size:15px;font-weight:700;padding:4px 10px;letter-spacing:.06em}   /* 2026-12-08 사용자: '시즌' 빼고 숫자 크게 */
 #rHof{position:absolute!important;inset:0;z-index:5!important;display:flex;flex-direction:column;background:linear-gradient(180deg,#17120a,#0d0a06 60%,#160c08);border-radius:inherit;padding:16px 16px 14px}
 #rHof[hidden]{display:none}
 #rHof .hfH{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:10px}
@@ -2942,7 +2943,7 @@ window.__mobDev=/iP(hone|ad|od)|Android|Mobi/i.test(navigator.userAgent)||(navig
  const snLocal=()=>{const sn=snNow();if(lsJ('g999BestSn','')!==sn){if(lsJ('g999BestSn',''))lsS('g999Best',0),lsS('g999BestSp',0);lsS('g999BestSn',sn)}   /* 내 최고 기록(익절·생존 비교용)은 시즌마다 새로 */
   if(R.on&&R.ch&&(R.sn||'26/11')!==sn)snEndRun()};
  const snEndRun=()=>{if(!R.on||BLOCK||snEndRun.w)return;snEndRun.w=1;const go=()=>{if(!R.on||BLOCK){snEndRun.w=0;return}if(busy||S.mode!=='normal'||curPlay){setTimeout(go,1000);return}snEndRun.w=0;toast('새 시즌이 시작돼 진행 중이던 판을 정리했어요');finish('season')};go()};
- const cdPaint=()=>{const e=q('rkCd');if(!e)return;const t=Math.max(0,snEnd()-kNow()),d=Math.floor(t/86400000),h=Math.floor(t/3600000)%24,m=Math.floor(t/60000)%60,s=Math.floor(t/1000)%60,p=n=>String(n).padStart(2,'0');const v=p(d)+':'+p(h)+':'+p(m)+':'+p(s);if(e._v!==v){e._v=v;e.innerHTML='<span class="cdL">시즌</span><b>'+v+'</b>'}};   /* 2026-12-08: 제목 밑, 일:시:분:초 */
+ const cdPaint=()=>{const e=q('rkCd');if(!e)return;const t=Math.max(0,snEnd()-kNow()),d=Math.floor(t/86400000),h=Math.floor(t/3600000)%24,m=Math.floor(t/60000)%60,s=Math.floor(t/1000)%60,p=n=>String(n).padStart(2,'0');const v=p(d)+':'+p(h)+':'+p(m)+':'+p(s);if(e._v!==v){e._v=v;e.innerHTML='<b>'+v+'</b>'}};   /* 2026-12-08: 제목 밑, 일:시:분:초 */
  setInterval(()=>{if(!q('rRank').hidden)cdPaint();const sn=snNow();if(sn!==snLocal.last){if(snLocal.last){if(R.on&&R.sv)svSync();setTimeout(()=>{if(!q('rRank').hidden)loadRank()},3000)}snLocal.last=sn;snLocal()}},1000);snLocal.last=snNow();setTimeout(snLocal,1200);
  const hofPaint=d=>{const B=q('rHofB');if(!d||!d.ok){B.innerHTML='<p class="hfE">명예의 전당을 불러오지 못했어요.</p>';return}if(!d.seasons.length){B.innerHTML='<p class="hfE">아직 끝난 시즌이 없어요.<br>이번 시즌 종목별 1~3위가<br>시즌이 끝나면 여기에 기록돼요.</p>';return}
   B.innerHTML=d.seasons.map(x=>'<div class="hfS"><h4>'+x.sn.replace('/','년 ')+'월 시즌</h4>'+[['cash','최고 익절'],['spins','최장 생존'],['ichi','최대 일격']].map(([k,t])=>'<div class="hfB '+k+'"><i>'+t+'</i>'+(x[k].length?x[k].map(r=>'<div class="hfR r'+r.r+'"><em>'+r.r+'</em><b>'+String(r.n).replace(/[&<>]/g,'')+'</b><span>'+fmtK(k,r.v)+'</span></div>').join(''):'<div class="hfR"><b style="color:#888">기록 없음</b></div>')+'</div>').join('')+'</div>').join('')};
@@ -3039,7 +3040,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
  const gSlice=(g,w)=>{if(!w)return g;const o=[[w.xa,gAt(g,w.xa)]];for(const p of g)if(p[0]>w.xa&&p[0]<w.xb)o.push(p);o.push([w.xb,gAt(g,w.xb)]);return o};
  const _gd=gDraw;gDraw=function(){gvPaint();const full=(S.g&&S.g.length?S.g:[[0,0]]),w=gWin(),g=gSlice(full,w);
   if(w){const keep=S.g;S.g=g.map(p=>[p[0]-w.xa,p[1]]);try{_gd.apply(this,arguments)}finally{S.g=keep}}else _gd.apply(this,arguments);
-  const c=q('gCv');if(!c)return;const x=c.getContext('2d'),W=c.width,H=c.height,pl=6,pr=6,pt=24,pb=8,xa=w?w.xa:0,x1=Math.max(xa+1,g[g.length-1][0]);
+  const c=q('gCv');if(!c)return;const x=c.getContext('2d'),W=c.width,H=c.height,pl=6,pr=6,pt=38,pb=8,xa=w?w.xa:0,x1=Math.max(xa+1,g[g.length-1][0]);
   let lo=0,hi=0;for(const p of g){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}if(hi-lo<1000){hi+=500;lo-=500}
   const X=v=>pl+(W-pl-pr)*(v-xa)/(x1-xa),Y=v=>pt+(H-pt-pb)*(hi-v)/(hi-lo);
   pnPaint(x,g,X,Y,{l:0,r:W,t:pt,b:H-pb,st:pt-2,sb:H,a0:.04,a1:.8,lw:2.5,base:'rgba(255,255,255,.22)'});
