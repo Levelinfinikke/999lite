@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.BUILD="0f040f3a9b68"</script>
+<script>window.BUILD="98bfdb833840"</script>
 <script>/* 영상 저장소 주소(비어 있으면 이 사이트의 videos/). 영상 태그에 videos/….mp4 를 넣으면 이 주소가 앞에 붙음 */
 window.VBASE="https://pub-8c9947559127422da866e6c25b1c8792.r2.dev/";window.VDIR="videos/";window.MSESETS=["265"];(function(){const B=window.VBASE;if(!B)return;
  /* H.265 를 못 트는 브라우저는 H.264 로 만든 같은 영상(videos264/)을 씀. 주소 끝에 ?h264=1 을 붙이면 강제로 H.264, ?h264=0 이면 해제 */
@@ -2712,6 +2712,7 @@ window.__mobDev=/iP(hone|ad|od)|Android|Mobi/i.test(navigator.userAgent)||(navig
 .rkTi h3{white-space:nowrap}
 .rkL{justify-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
 #rkBust{font:700 10px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#ff9aa6;white-space:nowrap;padding-left:2px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.6)}   /* 2026-12-07: 시즌 남은 시간 위에 이번 시즌 총 파산 횟수 */
+#rkHouse{font:700 10px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#7fe0a8;white-space:nowrap;padding-left:2px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.6)}#rkHouse[hidden]{display:none}#rkHouse .cg{color:#7fe0a8}   /* 2026-12-08: 파산 횟수 아래 업장 수익 */
 #rkCd{justify-self:start;font:600 10.5px/1.25 ui-monospace,Menlo,Consolas,monospace;color:#ffc2c9;background:rgba(0,0,0,.38);border:1px solid rgba(255,83,100,.38);border-radius:8px;padding:3px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #rRank #rkHof{justify-self:end;display:inline-flex;align-items:center;gap:3px;min-width:0;height:auto;padding:3px 8px;border-radius:12px!important;font:700 10.5px/1.25 "Noto Sans KR",system-ui,sans-serif;color:#ffd76a;background:linear-gradient(180deg,#3b2f12,#1e1606)!important;border:1px solid #b8913a!important;box-shadow:0 0 8px rgba(255,200,80,.18);white-space:nowrap;letter-spacing:0}
 #rRank #rkHof:hover{box-shadow:0 0 12px rgba(255,200,80,.4)}
@@ -2914,6 +2915,8 @@ window.__mobDev=/iP(hone|ad|od)|Android|Mobi/i.test(navigator.userAgent)||(navig
  const rc=(r,rank)=>{if(!RD||!RD.old||(RT==='cash'&&r.l)||r.x)return null;const o=r.h===MYH?(RD.meO||{})[RT]:r.o;if(!o)return el('span','rc nw','NEW');const d=o-rank;if(!d)return null;return el('span','rc '+(d>0?'up':'dn'),(d>0?'+':'−')+Math.abs(d))};
  const nm=r=>{const b=el('b',(RT==='cash'||RT==='spins')&&!r.l?'gd':'',r.n);if(r.l){const d=el('span','lv');d.title='진행 중';b.prepend(d)}return b};   /* 최고 익절: 진행 중 = 빨간 점(천천히 빛남), 익절 끝 = 금색 닉네임 */
  const paintRank=()=>{{const e=q('rkBust'),n=RD&&RD.bust;if(e){e.hidden=typeof n!=='number';if(!e.hidden)e.textContent='파산 '+n.toLocaleString()+'회'}}   /* 이번 시즌 총 파산 횟수(서버 /rank 의 bust, 2026-12-07) */
+  {const b=q('rkBust'),n=RD&&RD.house;let e=q('rkHouse');if(!e&&b){e=document.createElement('span');e.id='rkHouse';e.title='이번 시즌 업장 수익(모든 플레이어가 잃은 만큼, 구슬당 3.57엔, 1분마다 갱신)';b.after(e)}
+   if(e){e.hidden=typeof n!=='number';if(!e.hidden)e.innerHTML='<span class="cg">업장 수익 '+(n>=0?'+':'−')+Math.abs(n).toLocaleString()+'</span>'+UY}}   /* 업장 수익(서버 /rank 의 house, 엔, 2026-12-08) */
   const L=q('rRankL'),P=q('rPod'),M=q('rMe');L.textContent='';P.textContent='';M.textContent='';q('rRankT').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===RT));
   q('rRankGo').textContent='구울 챌린지 도전';q('rRankGo').hidden=!!R.on;q('rRankQ').hidden=!R.on;
   if(!RD){L.innerHTML='<p>…</p>';return}if(RD.err){L.innerHTML='<p>연결 실패</p>';return}
@@ -3147,7 +3150,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
   w.addEventListener('click',e=>{if(R.on){e.stopImmediatePropagation();e.preventDefault();w.blur();toast('챌린지 중에는 기록을 초기화할 수 없어요');return}if(arm&&performance.now()<arm){back();return}e.stopImmediatePropagation();e.preventDefault();w.blur();tx=w.textContent;arm=performance.now()+3000;w.textContent='한 번 더 누르면 초기화';w.classList.add('arm');setTimeout(()=>{if(arm&&performance.now()>=arm)back()},3050)},true)}
 
  /* ── 랭킹 알림: 서버(1분마다)가 R2 의 rank_ev.json 에 적어 둔 소식을 1분마다 읽어 화면 위에 잠깐 띄움. 3위 안 진입·상승, 10위 안 진입(목록이 30명 넘은 뒤). 누르면 그 랭킹 탭 ── */
- {const ON=()=>{try{return localStorage.getItem('g999Note')!=='0'}catch(e){return true}};
+ {const ON=()=>true;   /* 알림은 항상 켜짐 — 켜기/끄기 버튼 삭제(사용자 2026-12-08) */
   const box=document.createElement('div');box.id='rkNote';document.body.appendChild(box);
   const NM={cash:'최고 익절',spins:'최장 생존',ichi:'최대 일격'},IC={cash:'🏆',spins:'🔥',ichi:'💥'};
   const val=e=>e.b==='cash'?'+'+nf(e.v)+'엔':e.b==='spins'?nf(e.v)+'回':nf(e.v)+'발';
@@ -3161,10 +3164,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
   let seen=Math.max(+lsJ('g999EvSeen',0)||0,Date.now()-600000);
   const poll=async()=>{if(!ON()||document.visibilityState!=='visible'||!window.VBASE)return;try{const r=await fetch(window.VBASE+'rank_ev.json?t='+Math.floor(Date.now()/20000),{cache:'no-store'});if(!r.ok)return;const d=await r.json(),now=Date.now(),ev=(d.ev||[]).filter(e=>e.t>seen&&now-e.t<600000);if(!ev.length)return;seen=Math.max(...ev.map(e=>e.t));lsS('g999EvSeen',seen);Q.push(...ev.sort((a,b)=>a.t-b.t||a.r-b.r));show()}catch(e){}};
   setTimeout(poll,6000);setInterval(poll,60000);window.__rkNote=e=>{Q.push(e);show()};
-  /* 알림 켜기/끄기: 기록 초기화 옆 */
-  const w=q('wReset');if(w&&w.parentNode){const row=document.createElement('div');row.id='wRstRow';w.parentNode.insertBefore(row,w);row.appendChild(w);const nb=document.createElement('button');nb.id='wNote';nb.title='랭킹 알림 켜기 / 끄기';row.appendChild(nb);
-   const paintN=()=>{const on=ON();nb.textContent=on?'🔔 랭킹 알림':'🔕 알림 꺼짐';nb.classList.toggle('off',!on)};paintN();
-   nb.onclick=()=>{nb.blur();try{localStorage.setItem('g999Note',ON()?'0':'1')}catch(e){}paintN();if(ON())poll();else{Q=[];box.classList.remove('on')}}}}
+  /* 기록 초기화 줄(그래프 7D/ALL 스위치가 이 줄 오른쪽에 붙음) */
+  const w=q('wReset');if(w&&w.parentNode){const row=document.createElement('div');row.id='wRstRow';w.parentNode.insertBefore(row,w);row.appendChild(w)}}
  if(R.on){if(R.note)dayShow(R.note,true);setTimeout(()=>{try{render()}catch(e){}if(R.note){R.note='';saveR()}check()},600)}
 })();</script>
 <style>
