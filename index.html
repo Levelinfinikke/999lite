@@ -1,7 +1,107 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.BUILD="cef9a9c8533c"</script>
+<script>window.BUILD="21895ba119de"</script>
+<script>/* 999 신고(2026-12-12, 오니2 신고 기능을 그대로 옮김): PLAY 창 '?' 옆 '신고' 버튼 → 종류·한 줄 설명(선택) → 보내기 → 관리(#admin) '버그 신고' 탭에서 봄.
+   함께 보내는 것: 최근 연출·입력 기록(이 스크립트가 따로 적음), 지금 연출, 재생기·MSE 기록, 멈춤 기록, 오류, 저장소 상태, 커스텀 설정, 기기 정보(브라우저·화면 크기·웹 앱 여부·기기 스펙), 렉 정도, 액정 작은 사진.
+   닉네임 같은 개인정보는 보내지 않음. 서버: g999rank Worker POST /report (같은 IP 시간당 10건). 시험용 ?rankapi= 는 이 PC(localhost)에서만 */
+(() => {
+  { const m = /[?&]rankapi=([^&]+)/.exec(location.search); if (m && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.G999_RANK_API = decodeURIComponent(m[1]); }
+  const API = window.G999_RANK_API || 'https://g999rank.bomullee88.workers.dev';
+  const KINDS = ['화면이 안 나옴 · 검은 화면', '멈춤 · 렉', '연출 순서 · 분기가 이상함', '버튼 · SKIP 반응이 이상함', '소리', 'LED · 기기 그림', '랭킹 · 챌린지', '기타'];
+  const q = id => document.getElementById(id), esc = s => String(s).replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;');
+  /* 999 의 S·busy·curPlay 등은 페이지 전역 let/const(window 에 안 붙음) → 이름으로 직접 읽음(아직 없으면 undefined) */
+  const GV = { S: () => typeof S !== 'undefined' ? S : undefined, busy: () => typeof busy !== 'undefined' ? busy : undefined, curPlay: () => typeof curPlay !== 'undefined' ? curPlay : undefined, auto: () => typeof auto !== 'undefined' ? auto : undefined, speed: () => typeof speed !== 'undefined' ? speed : undefined, muted: () => typeof muted !== 'undefined' ? muted : undefined };
+  const G = n => { try { return GV[n](); } catch (e) { return undefined; } };
+  const clock = () => new Date().toTimeString().slice(0, 8);
+  /* 오류 */
+  const ERR = []; const er = s => { ERR.push(clock() + ' ' + String(s).slice(0, 300)); if (ERR.length > 30) ERR.shift(); };
+  addEventListener('error', e => { if (e && e.message) er(e.message + ' @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)); }, true);
+  addEventListener('unhandledrejection', e => { const r = e && e.reason; er('REJ ' + (r && (r.stack || r.message) || r)); });
+  /* 렉 재기: 0.1초 타이머가 늦게 온 만큼(메인 스레드가 바빴던 시간)과 초당 화면 갱신 횟수 */
+  const LG = []; let last = performance.now(), fr = 0, frT = performance.now(); const FPS = [];
+  setInterval(() => { const n = performance.now(), d = n - last - 100; last = n; if (document.hidden) return; LG.push(Math.max(0, d)); if (LG.length > 600) LG.shift(); }, 100);
+  const rf = () => { fr++; const n = performance.now(); if (n - frT >= 1000) { if (!document.hidden) { FPS.push(Math.round(fr * 1000 / (n - frT))); if (FPS.length > 60) FPS.shift(); } fr = 0; frT = n; } requestAnimationFrame(rf); }; requestAnimationFrame(rf);
+  const perf = () => { const s = LG.slice().sort((a, b) => a - b), p = x => s.length ? Math.round(s[Math.min(s.length - 1, Math.floor(x * s.length))]) : null; return { lagMed: p(.5), lag90: p(.9), lagMax: p(1), over50: s.filter(x => x > 50).length, n: s.length, fps: FPS.slice(-20) }; };
+  /* 최근 연출·입력 기록(80개): 999 엔진엔 기록이 없어서 0.1초마다 지금 연출(__lastPlay)·모드·회전·당첨이 바뀌었는지 보고 적음 */
+  const H = [], push = o => { o.t = Date.now(); H.push(o); if (H.length > 80) H.shift(); };
+  let lp = null, lm = null, ls = -1, lh = -1;
+  setInterval(() => {
+    try {
+      const p = window.__lastPlay; if (p && p !== lp) { lp = p; const g = p.g || {}; push({ k: 'clip', f: String(g.n || String(p.src || '').split('/').pop()), a: +(+g.base || 0).toFixed(2), b: +(+p.t1 || 0).toFixed(2), mse: window.MXP && MXP.on ? 'MSE' : '' }); }
+      const S = G('S'); if (!S) return;
+      if (S.mode !== lm) { if (lm != null) push({ k: 'mode', l: lm + ' → ' + S.mode }); lm = S.mode; }
+      if (S.spins !== ls) { const d = S.spins - ls, L = H[H.length - 1]; if (ls >= 0 && d > 0) { if (L && L.k === 'spin') { L.n += d; L.l = '회전 ' + L.n + '번 (누적 ' + S.spins + ')'; L.t = Date.now(); } else push({ k: 'spin', n: d, l: '회전 ' + d + '번 (누적 ' + S.spins + ')' }); } ls = S.spins; }
+      if (S.hits !== lh) { if (lh >= 0 && S.hits > lh) push({ k: 'hit', l: '당첨 (누적 ' + S.hits + ') · ' + S.mode }); lh = S.hits; }
+    } catch (e) { }
+  }, 100);
+  const inBox = t => { const b = q('bugBox'), a = q('admP'); return !!(t && t.closest && ((b && b.contains(t)) || (a && a.contains(t)))); };
+  addEventListener('pointerdown', e => { const t = e.target; if (inBox(t) || !t || !t.closest) return; const el = t.closest('[id]'); push({ k: 'btn', l: el ? el.id : t.tagName.toLowerCase() }); }, true);
+  addEventListener('keydown', e => { const t = e.target; if (inBox(t) || /INPUT|TEXTAREA|SELECT/.test((t || {}).tagName || '') || e.repeat) return; push({ k: 'key', l: e.code || e.key }); }, true);
+  /* 멈춤 기록: 보이는 영상이 재생 중인데 1초 넘게 시각이 안 흐르면 적음(풀리면 걸린 시간을 채움) */
+  const STALL = []; let vt = -1, vSince = 0, cur = null;
+  const vis = () => { const p = G('curPlay'); if (p && p.v) return p.v; let best = null, z = -1e9; for (const v of document.querySelectorAll('video')) { if (v.style.display === 'none' || v.readyState < 1) continue; const zi = +getComputedStyle(v).zIndex || 0; if (zi > z) { z = zi; best = v; } } return best; };
+  setInterval(() => {
+    try {
+      const v = vis(); if (!v || v.paused || document.hidden) { vt = -1; cur = null; return; }
+      const t = v.currentTime, n = performance.now();
+      if (t !== vt) { if (cur) { cur.ms = Math.round(n - vSince); cur = null; } vt = t; vSince = n; return; }
+      if (!cur && n - vSince > 1000) { const p = window.__lastPlay; cur = { t: clock(), ms: Math.round(n - vSince), sk: '시각 멈춤', lab: p && p.g ? p.g.n : (v.id || ''), lg: 'rs' + v.readyState + ' ' + (+t).toFixed(2) }; STALL.push(cur); if (STALL.length > 12) STALL.shift(); push({ k: 'stall', l: '영상 멈춤 ' + cur.lab }); }
+      else if (cur) cur.ms = Math.round(n - vSince);
+    } catch (e) { }
+  }, 250);
+  /* 기기 정보: 그래픽 장치, H.265 를 부드럽게·하드웨어로 푸는지, 운영체제·기종, 주사율, 망 */
+  let DEC = null; try { navigator.mediaCapabilities.decodingInfo({ type: 'media-source', video: { contentType: 'video/mp4; codecs="hvc1.1.6.L93.B0"', width: 960, height: 720, bitrate: 1500000, framerate: 30 } }).then(r => { DEC = { ok: r.supported, smooth: r.smooth, hw: r.powerEfficient }; }).catch(() => { }); } catch (e) { }
+  const gpu = () => { try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'); return String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)).slice(0, 120); } catch (e) { return '?'; } };
+  const vq = v => { try { const x = v.getVideoPlaybackQuality(); return { tot: x.totalVideoFrames, drop: x.droppedVideoFrames }; } catch (e) { return null; } };
+  let UAD = null; try { if (navigator.userAgentData) { const u = navigator.userAgentData; UAD = { os: u.platform, mob: u.mobile }; u.getHighEntropyValues(['platformVersion', 'architecture', 'bitness', 'model', 'fullVersionList']).then(h => { UAD = { os: u.platform, osv: h.platformVersion, arch: h.architecture, bit: h.bitness, model: h.model, mob: u.mobile, br: (h.fullVersionList || []).filter(x => !/Not/.test(x.brand)).map(x => x.brand + ' ' + x.version).join(', ') }; }).catch(() => { }); } } catch (e) { }
+  let HZ = 0; try { let n = 0, t0 = 0; const f = t => { if (!t0) t0 = t; else n++; if (t - t0 < 1000) requestAnimationFrame(f); else HZ = Math.round(n * 1000 / (t - t0)); }; setTimeout(() => requestAnimationFrame(f), 4000); } catch (e) { }
+  const dev = v => { let o = {}; try { const c = navigator.connection || {}, sc = window.screen || {}; o = { gpu: gpu(), dec: DEC, cpu: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0, os: UAD, plat: navigator.platform || '', scr: (sc.width || 0) + 'x' + (sc.height || 0) + ' ' + (sc.colorDepth || 0) + 'bit', hz: HZ, touch: navigator.maxTouchPoints || 0, net: c.effectiveType ? c.effectiveType + ' ' + (c.downlink || 0) + 'Mbps' + (c.saveData ? ' 절약' : '') : '', lang: navigator.language || '', frames: v ? vq(v) : null }; } catch (e) { } return o; };
+  /* 저장소(영상 내려받기) 상태: 창을 열 때 미리 잼 */
+  let DL = null; const dlNow = () => { DL = {}; try { navigator.storage.estimate().then(e => { DL.use = Math.round((e.usage || 0) / 1048576) + 'MB'; DL.quota = Math.round((e.quota || 0) / 1048576) + 'MB'; }).catch(() => { }); } catch (e) { } try { caches.keys().then(k => { DL.caches = k.slice(0, 10); }).catch(() => { }); } catch (e) { } try { const d = q('dl'); DL.screen = d && !d.hidden && getComputedStyle(d).display !== 'none' ? '내려받는 중 화면' : ''; } catch (e) { } };
+  const standalone = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  const LSj = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return localStorage.getItem(k); } };
+  const shot = v => { try { if (!v || v.readyState < 2) return null; const c = document.createElement('canvas'); c.width = 160; c.height = 120; c.getContext('2d').drawImage(v, 0, 0, 160, 120); return c.toDataURL('image/jpeg', .6); } catch (e) { return null; } };
+  function collect() {
+    const S = G('S') || {}, M = window.MXP || {}, v = vis(), p = G('curPlay'); let ms = null; try { ms = M.state ? M.state() : null; } catch (e) { }
+    let sw = '없음'; try { sw = navigator.serviceWorker ? (navigator.serviceWorker.controller ? '연결됨' : '연결 안 됨') : '지원 안 함'; } catch (e) { }
+    let now = null; try { if (p && p.g) now = { label: p.g.n, t: (p.v ? p.v.currentTime : 0) - (+p.g.base || 0), file: String(p.src || '').split('/').pop() }; } catch (e) { }
+    return {
+      ua: navigator.userAgent, app: standalone() ? '웹 앱' : '브라우저', scr: innerWidth + 'x' + innerHeight + '@' + (window.devicePixelRatio || 1), at: Date.now(), tz: new Date().getTimezoneOffset(),
+      st: { state: G('busy') ? '연출 중' : '대기', mode: S.mode, rot: S.cur, left: S.st, chain: S.chain, auto: G('auto'), spd: G('speed'), spins: S.spins, hits: S.hits, muted: G('muted') },
+      now, route: null, hist: H.slice(),
+      mse: { on: !!M.on, mms: !!window.ManagedMediaSource, state: ms, log: (M.log || []).slice(-40).map(x => Array.isArray(x) ? x.join(' ') : String(x)), miss: (M.miss || []).slice(-15) },
+      vid: v ? { id: v.id, rs: v.readyState, paused: v.paused, t: +(+v.currentTime || 0).toFixed(2), err: v.error ? v.error.code : null, w: v.videoWidth, h: v.videoHeight, src: String(v.currentSrc || '').split('/').pop().slice(0, 80) } : null, dev: dev(v),
+      stall: STALL.slice(), err: ERR.slice(), dl: DL, sw, perf: perf(),
+      cust: { cus: LSj('g999Cus'), stMode: LSj('g999StMode'), hyper: LSj('g999Hyper'), spRate: LSj('g999SpRate'), full: LSj('g999Full'), vol: LSj('g999Vol') }, lcd: shot(v)
+    };
+  }
+  const box = document.createElement('div'); box.className = 'rbox'; box.id = 'bugBox'; box.hidden = true;
+  box.innerHTML = '<div class="hb"><button class="rx" id="bugX" title="닫기">✕</button><h3>버그 · 어색한 연출 신고</h3>' +
+    '<p style="margin:0 0 10px;font-size:12px;line-height:1.5;color:rgba(255,255,255,.72)">방금 본 문제를 알려 주세요. 최근 연출 순서·영상 상태·기기 정보가 자동으로 함께 가요. (닉네임 같은 개인정보는 보내지 않아요)</p>' +
+    '<select id="bugK" style="width:100%;margin-bottom:8px">' + KINDS.map(k => '<option>' + esc(k) + '</option>').join('') + '</select>' +
+    '<textarea id="bugT" maxlength="1500" placeholder="어떤 문제였는지 짧게 적어 주세요 (선택) — 예: 버튼 누른 뒤 당첨 연출이 두 번 나옴" style="width:100%;box-sizing:border-box;height:84px;padding:8px 10px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;font:500 13px/1.45 system-ui,sans-serif;resize:vertical;outline:none"></textarea>' +
+    '<div id="bugM" style="min-height:1.4em;margin:6px 0 8px;font-size:12px;color:#ffb3bd"></div>' +
+    '<div style="display:flex;gap:8px"><button id="bugC">취소</button><button id="bugS" class="go">보내기</button></div></div>';
+  /* 창이 열려 있으면 글자 입력이 게임 단축키(Space=회전, ?=조작법 등)로 가지 않게 — 이 스크립트가 head 에 있어 다른 키 처리보다 먼저 받음 */
+  addEventListener('keydown', e => { if (box.hidden) return; if (e.key === 'Escape') { e.preventDefault(); close(); } e.stopImmediatePropagation(); }, true);
+  function open() { q('bugM').textContent = ''; q('bugS').disabled = false; q('bugT').value = ''; dlNow(); box.hidden = false; setTimeout(() => { try { q('bugT').focus({ preventScroll: true }); } catch (e) { } }, 60); }
+  const close = () => { box.hidden = true; };
+  async function send() {
+    const b = q('bugS'); b.disabled = true; q('bugM').textContent = '보내는 중…';
+    let r = null; try { r = await fetch(API + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: q('bugK').value, text: q('bugT').value.trim(), build: window.BUILD || '', data: collect() }) }); } catch (e) { r = null; }
+    if (r && r.ok) { q('bugM').textContent = '보냈어요. 알려 주셔서 고마워요!'; setTimeout(close, 1300); return; }
+    b.disabled = false; q('bugM').textContent = r && r.status === 429 ? '너무 자주 보냈어요. 잠시 뒤에 다시 보내 주세요.' : '보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+  }
+  function mount() {
+    if (!q('bugBox')) document.body.appendChild(box);
+    q('bugX').onclick = close; q('bugC').onclick = close; q('bugS').onclick = send; box.addEventListener('click', e => { if (e.target === box) close(); });
+    const h = q('wHelp'); if (h && !q('wBug')) { const b = document.createElement('button'); b.id = 'wBug'; b.type = 'button'; b.title = '버그 · 어색한 연출 신고'; b.textContent = '신고'; h.after(b); b.onclick = () => { b.blur(); open(); }; }
+  }
+  window.g999Report = open;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
+</script>
 <script>/* 영상 저장소 주소(비어 있으면 이 사이트의 videos/). 영상 태그에 videos/….mp4 를 넣으면 이 주소가 앞에 붙음 */
 window.VBASE="https://pub-8c9947559127422da866e6c25b1c8792.r2.dev/";window.VDIR="videos/";window.MSESETS=["265"];(function(){const B=window.VBASE;if(!B)return;
  /* H.265 를 못 트는 브라우저는 H.264 로 만든 같은 영상(videos264/)을 씀. 주소 끝에 ?h264=1 을 붙이면 강제로 H.264, ?h264=0 이면 해제 */
@@ -3233,7 +3333,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
  const DEVS={'999':{api:'https://g999rank.bomullee88.workers.dev',k:'g999Adm',nm:'999'},oni2:{api:'https://oni2rank.bomullee88.workers.dev',k:'oni2AdmT',nm:'오니2'}},P=document.getElementById('admP');
  let DEV=(()=>{try{return localStorage.getItem('g999AdmDev')==='oni2'?'oni2':'999'}catch(e){return '999'}})(),API=DEVS[DEV].api,K=DEVS[DEV].k;
  const devSw=()=>'<span class="dv">'+Object.keys(DEVS).map(d=>'<button data-d="'+d+'"'+(d===DEV?' class="on"':'')+'>'+DEVS[d].nm+'</button>').join('')+'</span>';
- const devArm=()=>{P.classList.toggle('o2',DEV==='oni2');P.querySelectorAll('.dv button').forEach(b=>b.onclick=()=>{if(b.dataset.d===DEV)return;DEV=b.dataset.d;API=DEVS[DEV].api;K=DEVS[DEV].k;try{localStorage.setItem('g999AdmDev',DEV)}catch(e){}if(TAB==='rep'&&DEV!=='oni2')TAB='stats';if(tok())shell();else login()})};
+ const devArm=()=>{P.classList.toggle('o2',DEV==='oni2');P.querySelectorAll('.dv button').forEach(b=>b.onclick=()=>{if(b.dataset.d===DEV)return;DEV=b.dataset.d;API=DEVS[DEV].api;K=DEVS[DEV].k;try{localStorage.setItem('g999AdmDev',DEV)}catch(e){}RSEL=null;if(tok())shell();else login()})};
  const tok=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}},setTok=v=>{try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}};
  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const nf=v=>(+v||0).toLocaleString(),tm=t=>{if(!t)return '-';const d=new Date(+t),p=n=>String(n).padStart(2,'0');return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())};
@@ -3245,7 +3345,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
  function login(note){P.innerHTML='<div class="hd" style="border:0"><span style="margin-right:auto"></span>'+devSw()+'</div><div class="lg"><b style="font-size:18px;color:'+(DEV==='oni2'?'#ff9a3c':'#ffd76a')+'">'+DEVS[DEV].nm+' 관리</b><p style="color:#9a9aa8">비밀번호를 입력하세요</p><input id="admPw" type="password" inputmode="numeric" autocomplete="current-password"><div style="margin-top:10px"><button id="admGo">들어가기</button> <button id="admX">닫기</button></div><p class="msg" id="admLm">'+esc(note||'')+'</p></div>';
   const i=document.getElementById('admPw'),m=document.getElementById('admLm'),go=()=>{m.textContent='확인 중…';const pw=i.value;post('/adm/login',{pw}).then(d=>{if(d&&d.ok){setTok(d.t);Object.keys(DEVS).forEach(o=>{if(o===DEV)return;let has='';try{has=localStorage.getItem(DEVS[o].k)||''}catch(e){}if(!has)fetch(DEVS[o].api+'/adm/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pw})}).then(r=>r.json()).then(x=>{if(x&&x.ok)try{localStorage.setItem(DEVS[o].k,x.t)}catch(e){}}).catch(()=>{})});shell()}else if(d&&d.error==='locked')m.textContent='여러 번 틀려서 잠겼어요. '+Math.ceil(d.wait/60000)+'분 뒤에 다시 해 주세요.';else if(d&&d.error==='pw')m.textContent='비밀번호가 틀렸어요'+(d.left>0?' (남은 기회 '+d.left+'번)':' (1시간 잠김)');else m.textContent='서버에 연결하지 못했어요'})};
   document.getElementById('admGo').onclick=go;i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()});document.getElementById('admX').onclick=close;devArm();setTimeout(()=>i.focus(),50)}
- function shell(){P.innerHTML='<div class="hd"><b>'+DEVS[DEV].nm+' 관리</b><button id="admRf">새로고침</button><button id="admLo">로그아웃</button><button id="admCl">닫기</button>'+devSw()+'</div><div class="tb">'+[['stats','통계'],['live','진행 중인 판'],['dev','기기 검색·차단'],['cheat','치팅 로그'],['pace','당첨 속도'],['cout','익절 분석'],['words','닉네임·금지어']].concat(DEV==='oni2'?[['rep','버그 신고']]:[]).map(x=>'<button data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="bd"><div class="msg" id="admM"></div><div id="admB"></div></div>';
+ function shell(){P.innerHTML='<div class="hd"><b>'+DEVS[DEV].nm+' 관리</b><button id="admRf">새로고침</button><button id="admLo">로그아웃</button><button id="admCl">닫기</button>'+devSw()+'</div><div class="tb">'+[['stats','통계'],['live','진행 중인 판'],['dev','기기 검색·차단'],['cheat','치팅 로그'],['pace','당첨 속도'],['cout','익절 분석'],['words','닉네임·금지어']].concat([['rep','버그 신고']]).map(x=>'<button data-t="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="bd"><div class="msg" id="admM"></div><div id="admB"></div></div>';
   BD=document.getElementById('admB');MSG=document.getElementById('admM');
   P.querySelectorAll('.tb button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;show()});
   document.getElementById('admRf').onclick=show;document.getElementById('admCl').onclick=close;arm(document.getElementById('admLo'),()=>{setTok('');login('로그아웃했어요')});devArm();show()}
@@ -3295,7 +3395,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
   BD.innerHTML='<div style="margin-bottom:8px">'+d.base.map(w=>'<span class="wd b">'+esc(w)+'</span>').join('')+d.extra.map(w=>'<span class="wd">'+esc(w)+' <button data-w="'+esc(w)+'" style="padding:0 5px">×</button></span>').join('')+'</div><input id="admW" placeholder="추가할 금지어" maxlength="12" style="width:140px"> <button id="admWa">추가</button><p style="color:#888;font-size:12px">회색은 기본 금지어(코드에 고정), 흰색은 여기서 추가한 금지어예요.</p>';
   const wi=document.getElementById('admW'),add=()=>{const w=wi.value.trim();if(!w)return;call({op:'addword',w}).then(r=>{say(r.ok?'추가했어요':'실패');words()})};wi.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')add()});document.getElementById('admWa').onclick=add;
   BD.querySelectorAll('[data-w]').forEach(b=>arm(b,()=>call({op:'delword',w:b.dataset.w}).then(r=>{say(r.ok?'뺐어요':'실패');words()})))})}
- /* 버그 신고(오니2 게임의 '신고' 버튼) — oni2rank /adm op reports·report·repst·repdel */
+ /* 버그 신고(게임의 '신고' 버튼) — 오니2 = oni2rank, 999 = g999rank(2026-12-12) /adm op reports·report·repst·repdel */
  let RU=false,RSEL=null;
  const rd=t=>{const d=new Date(+t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.toTimeString().slice(0,8)};
  const rtb=rows=>'<table style="width:auto">'+rows.map(r=>'<tr>'+r.map(c=>'<td style="white-space:normal;vertical-align:top">'+c+'</td>').join('')+'</tr>').join('')+'</table>';
@@ -3319,7 +3419,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!q('rRank').hidden)q('rRank'
    if(Array.isArray(d.err)&&d.err.length)h+='<h4>오류</h4><pre class="rp">'+esc(d.err.join('\n'))+'</pre>';
    h+='<h4>영상 재생기 · MSE</h4>'+rtb([['재생기',esc(JSON.stringify(d.vid))],['MSE',esc((d.mse&&d.mse.on?'켜짐':'꺼짐')+(d.mse&&d.mse.mms?' · MMS':''))],['지금·예약',esc(JSON.stringify(d.mse&&d.mse.state))],['서비스 워커',esc(d.sw)],['미리 받기',esc(JSON.stringify(d.dl))]])+'<pre class="rp">'+esc(((d.mse&&d.mse.log)||[]).join('\n'))+'</pre>';
    if(Array.isArray(d.gap)&&d.gap.length)h+='<h4>연출 전환 시간</h4><pre class="rp">'+esc(d.gap.map(g=>g.ms+'ms '+(g.pre?'이어짐 ':'')+g.label).join('\n'))+'</pre>';
-   h+='<h4>기기 · 설정</h4><pre class="rp">'+esc(d.ua||'')+'\n커스텀: '+esc(JSON.stringify(d.cust))+'</pre>';
+   h+='<h4>기기 · 설정</h4><pre class="rp">'+esc(d.ua||'')+'\n커스텀: '+esc(JSON.stringify(d.cust))+(d.dev?'\n기기: '+esc(JSON.stringify(d.dev)):'')+(d.perf?'\n렉: '+esc(JSON.stringify(d.perf)):'')+'</pre>';
    D.innerHTML=h;
    arm(document.getElementById('repS'),()=>call({op:'repst',rid,st:r.st?0:1}).then(()=>rep()));
    arm(document.getElementById('repDel'),()=>call({op:'repdel',rid}).then(()=>{RSEL=null;rep()}));
