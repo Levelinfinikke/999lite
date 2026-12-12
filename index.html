@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.BUILD="f6113a14c662"</script>
+<script>window.BUILD="cef9a9c8533c"</script>
 <script>/* 영상 저장소 주소(비어 있으면 이 사이트의 videos/). 영상 태그에 videos/….mp4 를 넣으면 이 주소가 앞에 붙음 */
 window.VBASE="https://pub-8c9947559127422da866e6c25b1c8792.r2.dev/";window.VDIR="videos/";window.MSESETS=["265"];(function(){const B=window.VBASE;if(!B)return;
  /* H.265 를 못 트는 브라우저는 H.264 로 만든 같은 영상(videos264/)을 씀. 주소 끝에 ?h264=1 을 붙이면 강제로 H.264, ?h264=0 이면 해제 */
@@ -1382,6 +1382,12 @@ function gLit(t){gFxInit();const i=Math.max(0,Math.min(UW_LIT.length-1,Math.floo
  if(t+UW_LIT_OFF<UW_LIT_FROM){const dim0=.78*Math.min(1,t/2);for(const d of dimEls){d.style.transition='none';d.style.opacity=dim0}for(const d of flashEls)d.style.opacity=0;LED.ov(.4-.3*Math.min(1,t/2));return}
  LED.ov(.08+v*1.1);const dim=(1-v)*.78,fl=v>.82?(v-.82)/.18*.38:0;for(const d of dimEls){d.style.transition='none';d.style.opacity=dim}for(const d of flashEls)d.style.opacity=fl}
 function gBlink(){gFxInit();flashEls.forEach(d=>d.animate([{opacity:0},{opacity:.9,offset:.25},{opacity:.25,offset:.6},{opacity:0}],{duration:420/Math.min(speed,4)}))}
+/* 역물 눈 깜박임: 7500 JUDGEMENT(배틀·브레이크·계수 중 역전)·추가 3000 당첨(2·1·LAST·실패 화면 중 역전)에서, 25% 확률로 역물이 떨어지기 3~5초 전부터 머리 그림의 빨간 눈(홍채)만 빨갛게 깜박임. 떨어지는 순간에 꺼짐. 눈 그림 = gimmick_2 의 홍채 부분만 딴 것 */
+const EYE={p:.25,lo:3,hi:5,src:'data:image/webp;base64,UklGRswBAABXRUJQVlA4TMABAAAvIUAIEB5Jtm2b2tOx2f+Ovfvd936Wz6+YJdtJybaNE9u2nYz+FwUOAAAEk1nZtm3btvnZtm3btm3btnnZbgJi2A6IgShB7DD6AiENEdIUypPFjx0pLF194spduhaL1s1oEyOAAyXwTpjPE6TRof+mHysKhHJG1wHteeIsZ293OsTywdlqLXulDnZUZNo5cRVzC7JC5trNlrYls4WoQjxFsNlsrXUr6SoGS476LXh6a9NND1fimR2vALotzH42nSmWdOSQ/gOF1McBawU6gcqy6V7FXMro6YnR7LYwmSfRChITBgqW5lGNiMVyTBeczKVZQU60yYKhUdwRgeaCzsK3p1cqLu0zWuJPJCKQ3dZdcDqXdgUe0RoKViRTjwhiUu8WFnykUAGXywrPjVfKJRy7/2meVu8F1ayQVwQD7jt9ZWba+yfy9k01k7PpTCLDqEXJVvh/b5mZT2xYmOwxixenoKuKT+w2uWjU2vzOIlqynKLjW92IBPYY2sBkzVefq5q38nfjj9ZwbpzdaL+H55UT7IlFhzA4bhV12rzZBba365Em4uzN6BaM9mJGbDhM2c6E6iWQ6HwGtmMsflJDFcNT'};
+const eyeEl=mkImg(EYE.src,0.35374,0.215975,0.021907,16);Object.assign(eyeEl.style,{opacity:0,filter:'brightness(1.25) drop-shadow(0 0 .7vh #ff1a1a) drop-shadow(0 0 1.6vh rgba(255,0,0,.7))'});
+window.eyeBlink=eta=>{const ef=window.EYEFORCE;window.EYEFORCE=null;if(!eta||speed>=20||partsOk<NP)return;if(!ef&&Math.random()>=EYE.p)return;const D=EYE.lo+(EYE.hi-EYE.lo)*Math.random(),t0=performance.now();let seen=false;   /* EYEFORCE: 시험용으로 다음 한 번은 반드시 */
+ const wt=setInterval(()=>{if(!busy||performance.now()-t0>180000)return clearInterval(wt);const r=eta();if(r==null){if(seen)clearInterval(wt);return}if(!seen&&r<EYE.lo-.3)return clearInterval(wt);seen=true;if(r>D)return;clearInterval(wt);const on=performance.now();let lq=r;window.__eyeLog=[r,D];   /* 처음 잰 남은 시간이 이미 3초보다 짧으면(늦게 잡힘) 깜박이지 않음 */
+  const bl=setInterval(()=>{const q=eta(),el=performance.now()-on;if(!busy||q==null||q<=.1||q>lq+.5||el>6500){clearInterval(bl);eyeEl.style.opacity=0;return}lq=q;eyeEl.style.opacity=(el%300)<160?1:0},20)},50)};
 const restBodyEl=mkImg('images/rest_body.webp',0.42366,0.18233,0.28415,11);restBodyEl.style.opacity=0;
 // ── 대기 상태도 낙하 역물 그림으로 표시 (마음에 안 들면 false 로 바꾸면 이전 방식으로 돌아감) ──
 const DROP_AS_REST=false;
@@ -1999,7 +2005,7 @@ async function stPrep(){
    for(let j=k;j<parts.length;j++){const p=parts[j],n=cname(p.src),g=CLIPS[n]||{},tr=TUNE.trim[n]||[0,0],a=j===k?t:(p.from!=null?p.from:(tr[0]||0)),e=p.to!=null?p.to:(g.dur!=null?g.dur+(tr[1]||0):dur0(n));
     const pw=p.src===JSELC?null:PUSH[n],ws=!pw?[]:(Array.isArray(pw[0])?pw:[pw]),w=ws.map(x=>x[0]).filter(x=>x>=a-.05&&(e==null||x<e))[0];if(w!=null)return rem+w-a;if(e==null)return null;rem+=Math.max(0,e-a)}return null}catch(e){return null}}};
  // RUSH 중(ST 회전 · 추가 3000 판정)과 7500 JUDGEMENT(모드 1 · 2)의 레버블 · 임팩트 플래시. 뜻과 발생률은 통상과 같음. 발동은 역물 낙하(꽝·실패는 그 회전의 끝) 5초 전까지: 5초에 가까운 쪽이 많음
- window.cusRush=(win,eta,kind)=>{try{if(speed>=20||!eta)return;const F=window.CUSFORCE2;window.CUSFORCE2=null;const pw=kind==='uw'?SPEC.loop:kind==='judge'?SPEC.rushIn:SPEC.rushP,od=pw/(1-pw);let tier='';
+ window.cusRush=(win,eta,kind)=>{try{if(speed>=20||!eta)return;if(win&&(kind==='judge'||kind==='uw'))window.eyeBlink(eta);const F=window.CUSFORCE2;window.CUSFORCE2=null;const pw=kind==='uw'?SPEC.loop:kind==='judge'?SPEC.rushIn:SPEC.rushP,od=pw/(1-pw);let tier='';
    if(F&&F.lev)tier=F.lev;else if(CU.lev==='on'){if(win){if(Math.random()<.5)tier=Math.random()<.1?'rb':(Math.random()<.34?'r':'w')}else if(Math.random()<od*.3135*(5/95))tier='w'}   /* ON: 당첨의 50%, 흰색 신뢰도 약 95% */
    else if(!F){if(win){if(Math.random()<.02){const l=wpick(LEVER,pmw);tier={white:'w',red:'r',rainbow:'rb'}[l[0]]||''}}else if(Math.random()<od*.0125*(25/75))tier='w'}   /* OFF: 당첨의 2%, 흰색 신뢰도 약 75% */
    const imp=F?!!F.imp:(win&&CU.lev!=='on'&&Math.random()<(CU.imp==='on'?.5:.02));if(!tier&&!imp)return;
