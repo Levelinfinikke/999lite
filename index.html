@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.BUILD="5efbcc425e11"</script>
+<script>window.BUILD="e071119aa324"</script>
 <script>/* 999 신고(2026-12-12, 오니2 신고 기능을 그대로 옮김): PLAY 창 '?' 옆 '신고' 버튼 → 종류·한 줄 설명(선택) → 보내기 → 관리(#admin) '버그 신고' 탭에서 봄.
    함께 보내는 것: 최근 연출·입력 기록(이 스크립트가 따로 적음), 지금 연출, 재생기·MSE 기록, 멈춤 기록, 오류, 저장소 상태, 커스텀 설정, 기기 정보(브라우저·화면 크기·웹 앱 여부·기기 스펙), 렉 정도, 액정 작은 사진.
    닉네임 같은 개인정보는 보내지 않음. 서버: g999rank Worker POST /report (같은 IP 시간당 10건). 시험용 ?rankapi= 는 이 PC(localhost)에서만 */
@@ -571,7 +571,7 @@ html:not(.lightm):not(#x),html:not(.lightm):not(#x) body{background-color:#02020
 <button id="tuneBtn" title="연출 분기점 조정 (T)">🎚 조정</button>
 <div id="tune"></div>
 <button id="recBtn" title="화면+소리 녹화 (R)">⏺ 녹화</button>
-<script src="videos/clips.js"></script>
+<script src="videos/clips.js?v=484"></script>
 <script src="images/led_data.js?v=59"></script><script src="images/led_new.js?v=484"></script>
 <script>/* v482: 새 영상은 같은 장면의 예전 클립 LED·진동 표를 시각을 맞춰 빌려 씀 (k = 새 영상이 예전 영상보다 앞부분이 짧은 만큼, 초) */(function(){const A={uw_win_24000:['uw_win_21000',0.027],uw_win_27000:['uw_win_21000',0.059],uw_win_30000:['uw_win_21000',0.05],uw_win_33000:['uw_win_21000',0],st_ep_6:['st_ep_4',0.377]};const L=window.LEDDATA,I=window.LEDIN||(window.LEDIN={});if(!L)return;for(const n in A){const o=A[n][0];if(L[n]||!L[o])continue;L[n]=L[o];I[n]=A[n][1]+(I[o]!=null?I[o]:2);for(const T of [window.LEDVIB,window.LEDSW])if(T&&T[o]!=null&&T[n]==null)T[n]=T[o]}})();</script><!-- LED 표를 바꿀 때마다 v 숫자를 올림: 브라우저가 예전 표를 붙잡고 있지 않게 -->
 <script>
