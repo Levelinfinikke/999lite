@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.BUILD="c45c0b6d8238"</script>
+<script>window.BUILD="3ee4b3e0a24a"</script>
 <script>/* 999 신고(2026-12-12, 오니2 신고 기능을 그대로 옮김): PLAY 창 '?' 옆 '신고' 버튼 → 종류·한 줄 설명(선택) → 보내기 → 관리(#admin) '버그 신고' 탭에서 봄.
    함께 보내는 것: 최근 연출·입력 기록(이 스크립트가 따로 적음), 지금 연출, 재생기·MSE 기록, 멈춤 기록, 오류, 저장소 상태, 커스텀 설정, 기기 정보(브라우저·화면 크기·웹 앱 여부·기기 스펙), 렉 정도, 액정 작은 사진.
    닉네임 같은 개인정보는 보내지 않음. 서버: g999rank Worker POST /report (같은 IP 시간당 10건). 시험용 ?rankapi= 는 이 PC(localhost)에서만 */
@@ -1751,7 +1751,7 @@ async function spinNormal(){LED.sw();
  const fZen=take('zen'),zen=win&&rushPre&&!NOCLIP()&&(fZen!==undefined?!!fZen:Math.random()<zenP())&&await probe(ZEN.src);   // 전회전: 7500+RUSH 당첨 중 일부. 손떨 없이 단독으로 → 3000 → 즉시 7500
  let lever=win?(Math.random()<.02?wpick(LEVER,pmw):null):chooseEvent(LEVER,false,pHit,1,2);if(lever&&lever[0]==='rainbow'&&!rushPre)lever=LEVER[1];if(window.CUS&&window.CUS.lev==='on')lever=null;   // 레버블(커스텀 OFF): 흰색 약 75% · 빨강 당첨 농후. 커스텀 ON 이면 그쪽 추첨(흰색 약 95%)을 씀
  const chn=(window.CUS&&window.CUS.chance)||'off',custom=chn==='ex'?'ex':chn==='osu'?'25':$('selCustom').value;   // 찬스 암시 커스텀이 켜져 있으면 손 낙하의 신뢰도는 그 설정을 따름(오스스메 약 25% · EX = RUSH 당첨 농후)
- let hand=win?Math.random()<HAND_WIN_SHARE:Math.random()<loseRate(pHit,HAND_WIN_SHARE,HAND_REL);const fHand=take('hand');if(fHand!==undefined)hand=fHand;let preDrop='';window.__pend=null;   /* 회전 시작 손 낙하 종류('hand' · 'hand2' · 'rize'). hand 뒤에는 pre_rize_drop 만 더 나올 수 있고, rize·hand2 뒤에는 손떨이 더 안 나옴 */
+ let hand=win?Math.random()<HAND_WIN_SHARE:Math.random()<loseRate(pHit,HAND_WIN_SHARE,HAND_REL);const fHand=take('hand');if(fHand!==undefined)hand=fHand;else if(custom!=='def')hand=false;   /* 손떨 커스텀이 켜져 있으면 일반 손떨 예고(pre_hand)는 안 나옴: 손 낙하는 커스텀 낙하뿐이라 그 신뢰도(EX = RUSH 확정)를 그대로 따름 */let preDrop='';window.__pend=null;   /* 회전 시작 손 낙하 종류('hand' · 'hand2' · 'rize'). hand 뒤에는 pre_rize_drop 만 더 나올 수 있고, rize·hand2 뒤에는 손떨이 더 안 나옴 */
  let reachEv=win?wpick(N_REACH,x=>x[3]):chooseEvent(N_REACH,false,pHit);
  // 영상이 준비된 리치만 사용 (코드로 그린 리치 연출과 게임 숫자가 영상 사이에 끼지 않게)
  if(reachEv&&!NOCLIP()){const av=[];for(const e of N_REACH)if(await reachOK(e[0],win))av.push(e);
@@ -1801,7 +1801,7 @@ async function spinNormal(){LED.sw();
   if(P&&preDrop==='rize'){const bad=Q=>/^pre_street_weak/.test(Q.pre[0]||'');for(let k=0;k<20&&bad(P);k++){const Q=await pickBattle(P.tier,vwin,k<10?fb:null,null,NB?!!NB.turnIn:rushPre,nob);if(Q&&!bad(Q)){P=Q;break}}}   /* 회전 시작에 리제 낙하가 떨어졌으면 pre_street_weak(·2) 예고는 못 옴: 다른 예고(필요하면 다른 배틀)로 다시 고름 */
   if(P){if(rev&&BTL[P.b]&&BTL[P.b][P.tier]&&BTL[P.b][P.tier].loseRv)P.list=BTL[P.b][P.tier].loseRv;if(NB&&NB.lateIn&&BTL[P.b].weak&&BTL[P.b].weak.rvl)P.list=BTL[P.b].weak.rvl;if(P.rv&&P.b!=='scrapper'){rushPre=true;FORCE.direct=true}
    {const fD=take('drop'),fF=take('dropFirst'),w2=/^pre_street_weak/.test(P.pre[0]||'')   /* pre_street_weak(·2) 계열은 맨 처음이나 pre_hand 바로 뒤에만: 그 예고면 리제 낙하는 예고 뒤로, 빌딩 분기면 리제 낙하 없음 */;if((fD!==undefined?fD:Math.random()<RIZE_DROP[win?'win':'lose'])&&!(P.bld&&w2)&&await segsOK(['pre_rize_drop'])){const first=P.bld||((fF!==undefined?fF:Math.random()<.5)&&!w2);P.pre=first?['pre_rize_drop'].concat(P.pre):P.pre.concat(['pre_rize_drop'])}}   /* 리제 낙하: 절반은 예고 뒤(배틀 직전), 절반은 맨 처음(첫 연출) */   // 부활형 당첨(꽝을 본 뒤 역전): 3000 → 즉시 7500 고정
-   if(preDrop==='rize'){P.pre=P.pre.filter(x=>x!=='pre_rize_drop');}if(fHand===undefined)hand=NB?Math.random()<(win?B_HAND_WIN:bHandLose()):Math.random()<(win?HAND_WIN[tier]:tier==='strong'?HAND_LOSE_STRONG:handLoseWeak());const RV=RVc,list=await varList(P.pre.concat(P.list),vwin,P),first=segOf(list[0]),fin=vwin?CLIP.bonus:rev?RV:null;
+   if(preDrop==='rize'){P.pre=P.pre.filter(x=>x!=='pre_rize_drop');}if(fHand===undefined&&custom==='def')hand=NB?Math.random()<(win?B_HAND_WIN:bHandLose()):Math.random()<(win?HAND_WIN[tier]:tier==='strong'?HAND_LOSE_STRONG:handLoseWeak());const RV=RVc,list=await varList(P.pre.concat(P.list),vwin,P),first=segOf(list[0]),fin=vwin?CLIP.bonus:rev?RV:null;
    if(list[0]==='pre_button'||list[0]==='pre_rize_drop'||preDrop)hand=false;   // pre_button 앞에는 손떨이 붙지 않음 / 손떨(pre_hand · pre_hand2)과 리제 낙하는 모두 첫 연출이라 서로 이어서 나오지 않음
    if(hand)await playClip('videos/pre_hand.mp4',{next:first.a?{src:first.src,from:first.a}:first.src});
    let owlF=false;{const fo=take('owlFail');if(!win&&!/_fail$/.test(P.b))owlF=fo!==undefined?!!fo:(!!NB&&Math.random()<revAll()*.5*(1-OWL_REL)/OWL_REL/(OWL_K*(1-pHit)));if(owlF&&!(await probe(RVS[0])))owlF=false}   /* 올빼미 실패(꽝): 꽝 결말 → 올빼미(처음부터) → PUSH 뒤 37.75초(숫자 676)에서 2초 멈춤 → 페이드아웃 → 통상. 올빼미 신뢰도 약 80%(p-town 超デカ超一撃ver.) */
