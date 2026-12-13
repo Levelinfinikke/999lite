@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.BUILD="7be507600355"</script>
+<script>window.BUILD="5923cb35ebe5"</script>
 <script>/* 999 신고(2026-12-12, 오니2 신고 기능을 그대로 옮김): PLAY 창 '?' 옆 '신고' 버튼 → 종류·한 줄 설명(선택) → 보내기 → 관리(#admin) '버그 신고' 탭에서 봄.
    함께 보내는 것: 최근 연출·입력 기록(이 스크립트가 따로 적음), 지금 연출, 재생기·MSE 기록, 멈춤 기록, 오류, 저장소 상태, 커스텀 설정, 기기 정보(브라우저·화면 크기·웹 앱 여부·기기 스펙), 렉 정도, 액정 작은 사진.
    닉네임 같은 개인정보는 보내지 않음. 서버: g999rank Worker POST /report (같은 IP 시간당 10건). 시험용 ?rankapi= 는 이 PC(localhost)에서만 */
@@ -356,7 +356,7 @@ body.v-max{--ar:1.189;--mw:157.64%;--tx:-18.126%;--ty:-27.15%}
 #wcol button,#wcol label{height:32px;min-width:0;padding:0 6px;margin:0;font:700 12px/1 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif;letter-spacing:.03em;color:#e9edf5;background:#1a1d26;border:1px solid #3a3f4d;border-radius:3px;clip-path:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden}
 #wcol button:hover{border-color:#39c2ff;background:#222634}
 #wcol button.sel{background:linear-gradient(180deg,#ffb23d,#e07a12);border-color:#ffd08a;color:#1a0d00}
-#wcol .wide{grid-column:1/3}
+#wcol .wide{grid-column:1/3}#wcol #wDl{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wQk{display:flex;align-items:center;justify-content:space-around}#wQk #qk{position:static;gap:3px}#wQk #qk button{width:24px;height:24px;font-size:12.5px;clip-path:none}#wcol #wHyp{letter-spacing:.12em}#wcol #wHyp.sel{background:linear-gradient(180deg,#c42bff,#5d0f9a);border-color:#e3a6ff;color:#fff}
 #wcol #wAuto{height:42px;font-size:14px;background:linear-gradient(180deg,#e01b2c,#8a0b15);border-color:#ff5364;color:#fff;letter-spacing:.18em}
 #wcol label{cursor:default;color:#9fb2c8;font-weight:600;font-size:11px;justify-content:space-between;gap:2px;padding:0 5px 0 7px;overflow:visible}
@@ -2508,7 +2508,8 @@ html.lightm #qk button{background:rgba(255,255,255,.75);border-color:#999;color:
  if(!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator)||!window.caches)return;
  const box=q('dl'),bar=q('dlBar').firstChild,txt=q('dlTxt'),mb=n=>(n/1048576).toFixed(0);
  // 모바일은 열자마자 받기 시작. PC는 PLAY 위젯의 '영상 미리 받기' 버튼을 눌렀을 때만 (안 받으면 재생할 때마다 받아 옴)
- let pcBtn=null;
+ let pcBtn=null,pcRun=null;
+ const setB=(t,tt)=>{if(!pcBtn)return;pcBtn.textContent=t;if(tt)pcBtn.title=tt;if(!/받는 중/.test(t))pcBtn.style.backgroundImage=''};
  const SK='g999seen4:'+location.pathname;let seen=true;try{seen=localStorage.getItem(SK)==='1'}catch(e){}
  const notice=()=>new Promise(res=>{const N=q('dlNote'),B=q('dlNow'),K=q('dlSkip'),bw=q('dlBar'),fin=v=>{try{localStorage.setItem(SK,'1')}catch(e){}seen=true;N.hidden=true;B.style.display='none';bw.style.display='';txt.style.display='';if(!v)box.classList.remove('on');res(v)};
   q('dlMsg').innerHTML='영상이 끊김 없이 이어지는 <b style="color:#fff">새 영상</b>이 나왔어요.<br>새로 내려받아 주세요. (Wi-Fi 권장)';N.hidden=false;B.style.display='';q('dlGo').style.display='none';bw.style.display='none';txt.style.display='none';
@@ -2527,24 +2528,28 @@ html.lightm #qk button{background:rgba(255,255,255,.75);border-color:#999;color:
   if(nw.length){const c=await caches.open(CN),del=new Set([].concat(...nw.map(x=>x[1])));for(const k of await c.keys()){const m=/\/([^/]+)\.(mp4|m3u8)$/.exec(k.url.split('?')[0]);if(m&&del.has(m[1]))await c.delete(k)}
    localStorage.setItem(uk,String(Math.max(...UPD.map(x=>x[0]))))}}catch(e){}
  const dlSig=()=>all().length+':'+((()=>{try{return localStorage.getItem('g999up:'+location.pathname)||''}catch(e){return ''}})()),dlK='g999dlDone:'+location.pathname,dlDone=()=>{try{return localStorage.getItem(dlK)===dlSig()}catch(e){return false}};
- if(!mobile){try{await ready;const c=await caches.open(CN);let miss=0;if(dlDone())return;for(const f of all())if(!(await c.match(absU(f)))){try{const r=await fetch(f,{method:'HEAD',cache:'no-store'});if(r.ok)miss++}catch(e){}}
+ if(!mobile){try{await ready;const c=await caches.open(CN);let miss=0;if(dlDone())return;for(const f of all())if(!(await c.match(absU(f)))){try{const r=await fetch(f,{method:'HEAD',cache:'no-store'});if(r.ok){miss++;break}}catch(e){}}
    if(miss){pcBtn=document.createElement('button');pcBtn.className='wide';pcBtn.id='wDl';pcBtn.textContent='⬇ 영상 미리 받기';pcBtn.title='영상을 전부 받아 두면 끊김 없이 재생돼요';q('wA').querySelector('.bd').appendChild(pcBtn);
-    pcBtn.onclick=()=>{pcBtn.blur();if(typeof busy!=='undefined'&&busy)return;q('dlSkip').textContent='취소';box.classList.add('on');run()};if(!seen&&await notice()){q('dlSkip').textContent='취소';run()}}}catch(e){}return}
+    pcBtn.onclick=()=>{pcBtn.blur();if(pcRun)pcRun();else run(true)};if(!seen&&await notice()){q('dlSkip').textContent='취소';run()}}}catch(e){}return}
  if(!seen&&!(await notice()))return;
  run();
- async function run(){
- let stop=false;const done=()=>{box.classList.remove('on')};q('dlSkip').style.display='';q('dlGo').style.display='none';bar.style.width='0%';txt.textContent='준비 중…';
- q('dlMsg').innerHTML='게임 영상을 기기에 내려받는 중이에요.<br>한 번 받아 두면 다음부터는 바로 시작돼요.';q('dlSkip').onclick=()=>{stop=true;done()};q('dlGo').onclick=done;
+ async function run(btn){
+ let stop=false;const acs=new Set(),done=()=>{box.classList.remove('on')};
+ const halt=()=>{stop=true;acs.forEach(a=>a.abort());done();pcRun=null;setB('⬇ 영상 이어 받기 (멈춤)','받아 둔 영상은 남아 있어요. 누르면 나머지를 이어서 받아요')};pcRun=halt;
+ setB('⬇ 받을 영상 확인 중…','누르면 멈춰요');
+ if(!btn){q('dlSkip').style.display='';q('dlGo').style.display='none';bar.style.width='0%';txt.textContent='준비 중…';
+ q('dlMsg').innerHTML='게임 영상을 기기에 내려받는 중이에요.<br>한 번 받아 두면 다음부터는 바로 시작돼요.';q('dlSkip').onclick=halt;q('dlGo').onclick=done}
+ const fin=(t,tt)=>{pcRun=null;setB(t,tt);if(pcBtn&&!fail){pcBtn.disabled=true;const b=pcBtn;pcBtn=null;setTimeout(()=>b.remove(),5000)}};let fail=0;
  try{await ready;
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   const files=(window.MXP&&window.MXP.on?Object.keys(window.CLIPS||{}).reduce((a,n)=>a.concat([window.MXP.dir+n+'.mp4',window.MXP.dir+n+'.m3u8']),[]).concat([1,2,3,4,5].map(i=>'videos/normal_'+i+'.mp4'),['videos/idle_loop.mp4','videos/judge_select.mp4','videos/judge_break_body.mp4']):Object.keys(window.CLIPS||{}).map(n=>'videos/'+n+'.mp4').concat(['videos/idle_loop.mp4'])).map(f=>/^videos\//.test(f)?(window.VBASE||'')+(window.VBASE?(window.VDIR||'videos/')+f.slice(7):f):f),cache=await caches.open(CN),abs=f=>new URL(f,location.href).href.split('?')[0];
   // 아직 안 받은 파일과 전체 크기 확인
-  const need=[];let total=0,got=0,fail=0;
+  const need=[];let total=0,got=0;
   await Promise.all(files.map(async f=>{if(await cache.match(abs(f)))return;try{const r=await fetch(f,{method:'HEAD',cache:'no-store'});if(!r.ok)return;const n=+r.headers.get('content-length')||0;total+=n;need.push([f,n])}catch(e){}}));
-  if(!need.length){try{localStorage.setItem(dlK,dlSig())}catch(e){}if(pcBtn){pcBtn.remove();pcBtn=null}done();return}
-  const paint=()=>{bar.style.width=(total?Math.min(100,got/total*100):0)+'%';txt.textContent=mb(got)+' / '+mb(total)+' MB'};paint();
+  if(stop)return;
+  if(!need.length){try{localStorage.setItem(dlK,dlSig())}catch(e){}fin('✓ 영상을 모두 받았어요');done();return}
+  const paint=()=>{const pc=total?Math.min(100,got/total*100):0;bar.style.width=pc+'%';txt.textContent=mb(got)+' / '+mb(total)+' MB';if(!stop){setB('⬇ 받는 중 '+pc.toFixed(0)+'% · '+mb(got)+' / '+mb(total)+' MB','누르면 멈춰요 (받은 영상은 남아요)');if(pcBtn)pcBtn.style.backgroundImage='linear-gradient(90deg,rgba(224,27,44,.5) '+pc+'%,transparent '+pc+'%)'}};paint();
   // 받는 대로 저장소에 바로 흘려 넣음(메모리에 쌓지 않음). 진행률은 같은 흐름을 한 갈래 더 읽어서 셈
-  const acs=new Set();q('dlSkip').onclick=()=>{stop=true;acs.forEach(a=>a.abort());done()};
   const one=async([f,n])=>{for(let k=0;k<3&&!stop;k++){let mine=0;const ac=new AbortController();acs.add(ac);
     try{const r=await fetch(f,{cache:'no-store',signal:ac.signal});if(!r.ok||!r.body)throw 0;const [s1,s2]=r.body.tee(),put=cache.put(abs(f),new Response(s1,{headers:{'Content-Type':'video/mp4'}})),rd=s2.getReader();
      for(;;){const {done:d,value}=await rd.read();if(d)break;mine+=value.length;got+=value.length;paint()}
@@ -2552,9 +2557,9 @@ html.lightm #qk button{background:rgba(255,255,255,.75);border-color:#999;color:
    if(!stop)fail++};
   need.sort((a,b)=>a[1]-b[1]);let i=0;await Promise.all([0,1].map(async()=>{while(i<need.length&&!stop){await one(need[i++])}}));
   if(stop)return;
-  if(fail){q('dlMsg').innerHTML='받지 못한 파일이 '+fail+'개 있어요. 그 영상은 재생할 때 내려받아요.<br>저장 공간이나 연결 상태를 확인해 주세요.'}else{q('dlMsg').innerHTML='모두 받았어요.';try{localStorage.setItem(dlK,dlSig())}catch(e){}if(pcBtn){pcBtn.remove();pcBtn=null}}
+  if(fail){q('dlMsg').innerHTML='받지 못한 파일이 '+fail+'개 있어요. 그 영상은 재생할 때 내려받아요.<br>저장 공간이나 연결 상태를 확인해 주세요.';fin('⬇ 다시 받기 ('+fail+'개 못 받음)','저장 공간이나 연결 상태를 확인한 뒤 눌러 주세요')}else{q('dlMsg').innerHTML='모두 받았어요.';try{localStorage.setItem(dlK,dlSig())}catch(e){}fin('✓ 영상을 모두 받았어요')}
   txt.textContent=mb(got)+' / '+mb(total)+' MB';q('dlGo').style.display='';q('dlSkip').style.display='none';
- }catch(e){q('dlMsg').innerHTML='미리 받기를 쓸 수 없어서 바로 시작해요.';setTimeout(done,1200)}
+ }catch(e){pcRun=null;setB('⬇ 영상 미리 받기 (다시 시도)','받기를 시작하지 못했어요');q('dlMsg').innerHTML='미리 받기를 쓸 수 없어서 바로 시작해요.';setTimeout(done,1200)}
  }
 })();
 (()=>{const q=id=>document.getElementById(id);
