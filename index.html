@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.BUILD="1f9b7272d931"</script>
+<script>window.BUILD="f600df814df3"</script>
 <script>/* 999 신고(2026-12-12, 오니2 신고 기능을 그대로 옮김): PLAY 창 '?' 옆 '신고' 버튼 → 종류·한 줄 설명(선택) → 보내기 → 관리(#admin) '버그 신고' 탭에서 봄.
    함께 보내는 것: 최근 연출·입력 기록(이 스크립트가 따로 적음), 지금 연출, 재생기·MSE 기록, 멈춤 기록, 오류, 저장소 상태, 커스텀 설정, 기기 정보(브라우저·화면 크기·웹 앱 여부·기기 스펙), 렉 정도, 액정 작은 사진.
    닉네임 같은 개인정보는 보내지 않음. 서버: g999rank Worker POST /report (같은 IP 시간당 10건). 시험용 ?rankapi= 는 이 PC(localhost)에서만 */
@@ -73,7 +73,7 @@
       mse: { on: !!M.on, mms: !!window.ManagedMediaSource, state: ms, log: (M.log || []).slice(-40).map(x => Array.isArray(x) ? x.join(' ') : String(x)), miss: (M.miss || []).slice(-15) },
       vid: v ? { id: v.id, rs: v.readyState, paused: v.paused, t: +(+v.currentTime || 0).toFixed(2), err: v.error ? v.error.code : null, w: v.videoWidth, h: v.videoHeight, src: String(v.currentSrc || '').split('/').pop().slice(0, 80) } : null, dev: dev(v),
       stall: STALL.slice(), err: ERR.slice(), dl: DL, sw, perf: perf(),
-      cust: { cus: LSj('g999Cus'), stMode: LSj('g999StMode'), hyper: LSj('g999Hyper'), spRate: LSj('g999SpRate'), full: LSj('g999Full'), vol: LSj('g999Vol') }, lcd: shot(v)
+      cust: { cus: LSj('g999Cus'), stMode: LSj('g999StMode'), hyper: LSj('g999Hyper'), spRate: LSj('g999SpRate'), full: LSj('g999Full'), vol: LSj('g999Vol'), cu: window.CUS || null }, lcd: shot(v)
     };
   }
   const box = document.createElement('div'); box.className = 'rbox'; box.id = 'bugBox'; box.hidden = true;
@@ -1202,14 +1202,14 @@ async function playClip(src,opt){opt=opt||{};if(window.__pend&&!opt.__pend){cons
   const levW=inPush&&LEVONLY[g.n];if(levW&&window.PUSHSRC!=='lever'){pushReq=false;skipReq=false}
   if(inPush!==pushShown){pushShown=inPush;$('pushHint').style.display=inPush&&!LEVONLY[g.n]?'block':'none'}
   if((NOBTN[g.n]||[]).some(w=>t>=w[0]&&t<w[1])){pushReq=false;skip5Req=false}
-  if(opt.hardns){skipReq=false;if(!inPush){pushReq=false;skip5Req=false}if(seekReq>0)seekReq=0}   /* 부활로 이어지는 꽝 결말: SKIP·레버·5초 앞은 막고, 버튼 구간(PUSH)의 버튼은 그대로 */
+  const hN=opt.hardns||null;if(hN!=null&&t>=hN){skipReq=false;if(!inPush){pushReq=false;skip5Req=false}if(seekReq>0)seekReq=0}   /* 부활로 이어지는 꽝 결말: SKIP·레버·5초 앞은 막고, 버튼 구간(PUSH)의 버튼은 그대로 */
   if(opt.noskip)pushReq=false;   // 브레이크 모드: 화면 클릭(PUSH)은 불가, SKIP 버튼·Space 는 가능
   if(pushReq){pushReq=false;if(inPush){pw.done=true;skipReq=false;inputLock=performance.now()+800;$('pushHint').style.display='none';try{v.currentTime=g.base+pEnd}catch(e){}return}}   // 창 안에서 한 번만: 결과로 바로 이동, 이후 1.5초는 입력 무시(연타 방지)
-  if(seekReq){const d=seekReq;seekReq=0;if(!levW){const to=d>0?Math.min(t+d,t1-g.base-1):Math.max(g.min||0,t+d);if(Math.abs(to-t)>.05){pws.forEach(w=>{if(w[0]>=to-.01)w.done=false});marks.forEach(m=>{if(m[0]>=to)m[2]=false});skipReq=pushReq=false;try{v.currentTime=g.base+to}catch(e){}return}}}   // → 5초 앞(끝나기 1초 전까지) / ← 5초 뒤(영상 처음까지). 되돌아간 구간의 PUSH 창은 다시 쓸 수 있게
+  if(seekReq){const d=seekReq;seekReq=0;if(!levW){const to=d>0?Math.min(t+d,t1-g.base-1,hN!=null&&t<hN?hN:1e9):Math.max(g.min||0,t+d);if(Math.abs(to-t)>.05){pws.forEach(w=>{if(w[0]>=to-.01)w.done=false});marks.forEach(m=>{if(m[0]>=to)m[2]=false});skipReq=pushReq=false;try{v.currentTime=g.base+to}catch(e){}return}}}   // → 5초 앞(끝나기 1초 전까지) / ← 5초 뒤(영상 처음까지). 되돌아간 구간의 PUSH 창은 다시 쓸 수 있게
   if(skip5Req){skip5Req=false;const now=performance.now();if(now>=inputLock&&!levW){if(inPush&&!opt.noskip){pw.done=true;skipReq=pushReq=false;inputLock=now+800;$('pushHint').style.display='none';try{v.currentTime=g.base+pEnd}catch(e){}return}
-   const to=Math.min(t+5,t1-g.base-1);if(to>t+.05){try{v.currentTime=g.base+to}catch(e){}return}}}   // 버튼: 5초 앞으로 (끝나기 1초 전까지만). 바로 뒤의 SKIP 을 막지 않게 입력 잠금은 걸지 않음
+   const to=Math.min(t+5,t1-g.base-1,hN!=null?hN:1e9);if(to>t+.05){try{v.currentTime=g.base+to}catch(e){}return}}}   // 버튼: 5초 앞으로 (끝나기 1초 전까지만). 바로 뒤의 SKIP 을 막지 않게 입력 잠금은 걸지 않음
   if(skipReq&&performance.now()<inputLock)skipReq=false;
-  if(skipReq){const now=performance.now(),e1=t1-g.base-2,   /* SKIP 은 끝 2초 전으로(PC·휴대폰 공통): 다음 영상을 준비하고 깨울 시간을 넉넉히 줌 */
+  if(skipReq){const now=performance.now(),e1=Math.min(t1-g.base-2,hN!=null?hN:1e9),   /* SKIP 은 끝 2초 전으로(PC·휴대폰 공통): 다음 영상을 준비하고 깨울 시간을 넉넉히 줌 */
    nx=sr.find(x=>x[0]>t),go=(to,lock)=>{skipReq=false;inputLock=now+lock;try{v.currentTime=g.base+to}catch(e){}};
    if(SKIPTHRU[g.n]&&opt.next){skipReq=false;pushReq=false;const p=prepared;if(p&&p.started){clearTimeout(p.guard);try{p.v.pause();p.v.currentTime=p.t0}catch(e){}p.started=false}skipCarry=performance.now();stopReq=true;return}   /* 짧은 영상(eye): 끝부분으로 가지 않고 바로 끝낸 뒤, 이어지는 영상의 첫 SKIP 도착지(버튼 연타 등)로 넘어감 */
    /* 멈출 지점: 버튼·레버 조작 구간(PUSH)과 연타 구간의 0.4초 전, 역물이 떨어지는 순간(결과가 드러나는 지점)의 0.6초 전. SKIP 은 그보다 앞에 있으면 거기서 멈추고, 한 번 더 누르면 지나감 */
@@ -1220,7 +1220,7 @@ async function playClip(src,opt){opt=opt||{};if(window.__pend&&!opt.__pend){cons
    else if(nx&&nx[0]-t<2.5){if(now-skipAt>3000)skipReq=false}     // 다음 구간이 곧 시작: 기다렸다가 그 구간에 적용 (영상 끝으로 건너뛰지 않음)
    else if(nx){go(cap(nx[0]+.05),200);return}                     // 다음 구간이 멀리 있음: 그 구간의 시작으로
    else if(t<e1-.05){go(cap(e1),200);return}                      // 구간이 더 없음: 끝나기 2초 전으로
-   else{skipReq=false;skipCarry=now}}
+   else{skipReq=false;if(hN==null)skipCarry=now}}
   for(const m of marks)if(!m[2]&&t>=m[0]){m[2]=true;try{m[1]()}catch(e){console.error(e)}}
   if(opt.onTime)try{opt.onTime(t,g.dur)}catch(e){}
   const tEnd=MSEP?t1:Math.min(t1,v.duration||1e9);if(!preDone&&(tEnd-v.currentTime)/(v.playbackRate||1)<=(MOBV?Math.min(LAT,.06):LAT))pre();   /* 휴대폰: 다음 영상을 먼저 눌러 두는 시간을 0.06초로 묶음. 길게 잡으면(최대 0.3초) 다음 영상이 그만큼 먼저 흘러가 첫 프레임·첫 소리가 잘렸음. 짧게 잡으면 잘리지 않는 대신, 느린 기기에서는 넘어간 직후 첫 장면에서 아주 잠깐 머뭇할 수 있음 */
@@ -1695,10 +1695,12 @@ const handLoseWeak=()=>{const w=TIER_WIN_STRONG*HAND_WIN.strong+(1-TIER_WIN_STRO
 const loseTierRate=pHit=>({strong:pHit*TIER_WIN_STRONG*(1-TIER_REL.strong)/TIER_REL.strong,weak:pHit*(1-TIER_WIN_STRONG)*(1-TIER_REL.weak)/TIER_REL.weak});
 const segsOK=async l=>{for(const n of l)if(!(await probe(segOf(n).src)))return false;return true};
 async function newFlowOK(){return !NOCLIP()&&await segsOK(['battle_nishio_strong','battle_nishio_weak_4','battle_nishio_lose_4'])}
+/* 부활로 이어지는 꽝의 SKIP 잠금은 '꽝 결말'에만: 츠키야마 weak 는 배틀 전체가 영상 하나라, 결말이 시작되는 105.6초부터만 잠금(예전엔 배틀 80초 내내 SKIP 이 안 들었음 · 신고 #7) */
+const HARDFROM={battle_tsukiyama_weak_lose_2:105.6};
 // 영상 순서 재생: 같은 파일에서 바로 이어지는 구간은 끊지 않고 한 번에 재생
 async function playChain(list,fin,hardLast){const m=[];for(const n of list){const s=segNow(n),p=m[m.length-1];if(p&&p.src===s.src&&p.b!=null&&s.a!=null&&Math.abs(p.b-s.a)<.01)p.b=s.b;else m.push({src:s.src,a:s.a,b:s.b})}
  const spec=s=>s.a?{src:s.src,from:s.a}:s.src;let ok=false;
- for(let i=0;i<m.length;i++){const s=m[i],o={next:i+1<m.length?spec(m[i+1]):(fin||null)};if(hardLast&&i===m.length-1)o.hardns=true;if(s.a)o.from=s.a;if(s.b!=null)o.to=s.b;ok=(await playClip(s.src,o))||ok}return ok}
+ for(let i=0;i<m.length;i++){const s=m[i],o={next:i+1<m.length?spec(m[i+1]):(fin||null)};if(hardLast&&i===m.length-1)o.hardns=HARDFROM[cname(s.src)]||-1;   /* 잠그기 시작하는 시각(초). -1 = 처음부터 */if(s.a)o.from=s.a;if(s.b!=null)o.to=s.b;ok=(await playClip(s.src,o))||ok}return ok}
 // 배틀·예고 고르기. tier: 배틀의 강약, vwin: 영상에서 이기는지(부활·뒤늦은 당첨이면 꽝 영상을 봄)
 // v484: 고른 배틀 영상 순서에 새 영상 갈래를 끼움 (확률은 VAR, 검수용 강제는 연출 선택의 hEat·mLever·yW1·yS2·yLever)
 async function varList(l,vwin,P){l=l.slice();const tk=(k,p)=>{const f=take(k);return f!==undefined?!!f:Math.random()<p};
@@ -2026,10 +2028,11 @@ const NOBTN={st3_deadrize_win:[[29.19,35.0]],st_bt_yamori_weak_fail:[[22.92,31.0
 if(window.CLIPS&&window.CLIPS.st_eye_weak){for(const c in STP.F)STP.F[c]=STP.F[c].filter(n=>n in window.CLIPS);for(const c in STP.L)STP.L[c]=STP.L[c].filter(x=>x[0] in window.CLIPS)}   // 배포판: 영상 목록(clips.js)에 없는 ST 조각은 추첨에서 뺌 (lite 는 용량 때문에 조각 일부를 덜어 냄)
 function stBgm(on,pos){try{const a=sndEl.stbgm||(sndEl.stbgm=new Audio('st_audio/st_bgm.m4a'));a.preload='auto';a.muted=muted;if(pos!=null){a._pos=pos;if(a.paused&&!a._f){try{a.currentTime=pos;a._pos=null}catch(e){}}}   /* 시작 위치는 멈춰 있을 때 미리 찾아 둠(틀 때 찾느라 첫머리가 비던 것) */
  if(on){clearInterval(a._f);a._f=0;a.volume=STP.vol;if(a._pos!=null){try{a.currentTime=a._pos}catch(e){}a._pos=null}a._want=1;a.muted=muted;if(a.paused)a.play().catch(()=>{})}
- else if(!a.paused&&!a._f){a._want=0;let fv=STP.vol;a._f=setInterval(()=>{fv-=STP.vol*.34;if(fv<=.02){clearInterval(a._f);a._f=0;a.pause();try{a.volume=STP.vol}catch(e){}}else{try{a.volume=fv}catch(e){}}},40)}}catch(e){}}   /* 줄이는 양은 따로 셈: 아이폰은 소리 크기를 바꿀 수 없어(읽으면 늘 1) 예전 방식으로는 줄이기가 끝나지 않아 브금이 영영 안 꺼졌음 */
+ else if(a._want=0,!a.paused&&!a._f){let fv=STP.vol;a._f=setInterval(()=>{fv-=STP.vol*.34;if(fv<=.02){clearInterval(a._f);a._f=0;a.pause();try{a.volume=STP.vol}catch(e){}}else{try{a.volume=fv}catch(e){}}},40)}}catch(e){}}   /* 줄이는 양은 따로 셈: 아이폰은 소리 크기를 바꿀 수 없어(읽으면 늘 1) 예전 방식으로는 줄이기가 끝나지 않아 브금이 영영 안 꺼졌음. _want 는 브금이 막혀서 멈춰 있을 때 꺼도 꼭 0 으로(안 그러면 다음 터치에서 엉뚱한 장면에 브금이 켜져 계속 나옴 · 신고 #5) */
 /* 휴대폰(특히 아이폰)은 화면을 누른 순간에 한 번 틀어 본 소리 태그만, 그 뒤로 누르지 않은 때에도 틀 수 있음. 브금은 리치 배틀 등에서 멈췄다가 다시 트는데, 이 '다시 틀기'가 막혀서 브금이 끊긴 채로 남았음 → 첫 터치 때 브금 태그를 한 번 풀어 두고, 틀어야 하는데 멈춰 있으면 다음 터치에서 다시 틂 */
-{const unlock=()=>{try{const a=sndEl.stbgm||(sndEl.stbgm=new Audio('st_audio/st_bgm.m4a'));a.preload='auto';if(a._want){a.muted=muted;if(a.paused)a.play().catch(()=>{});return}if(a._ul||!a.paused)return;a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a._ul=1;if(!a._want){a.pause();try{a.currentTime=STP.B0}catch(e){}}a.muted=muted}).catch(()=>{a.muted=muted})}catch(e){}};
- for(const k of ['pointerdown','touchend','keydown'])addEventListener(k,unlock,{passive:true,capture:true})}
+/* 아이폰은 터치의 pointerdown 을 '누른 순간'으로 치지 않음(touchend · pointerup · click 만). 소리를 끈 채 틀기는 pointerdown 에서도 되기 때문에, 예전엔 거기서 '풀렸다'고 잘못 적고 진짜로 풀지 않았음 */
+{const unlock=ev=>{try{const real=ev.type!=='pointerdown'||ev.pointerType==='mouse';const a=sndEl.stbgm||(sndEl.stbgm=new Audio('st_audio/st_bgm.m4a'));a.preload='auto';if(a._want){a.muted=muted;if(a.paused||(real&&!a._ul)){const p=a.play();if(p&&p.then)p.then(()=>{if(real)a._ul=1}).catch(()=>{})}return}if(a._ul||!real)return;a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a._ul=1;if(!a._want){a.pause();try{a.currentTime=STP.B0}catch(e){}}a.muted=muted}).catch(()=>{a.muted=muted})}catch(e){}};
+ for(const k of ['pointerdown','pointerup','touchend','click','keydown'])addEventListener(k,unlock,{passive:true,capture:true})}
 STP.LP=[225,158.182];setInterval(()=>{const a=sndEl.stbgm;if(a&&!a.paused&&a.currentTime>=STP.LP[0])try{a.currentTime-=STP.LP[1]}catch(e){}},100);   /* 브금은 79.09초 주기로 되풀이되는 곡(238초): 225초에 닿으면 같은 마디(66.8초)로 이어서 끝없이 돎. 예전엔 끝나면 멈췄다가 다음 카운트 시작 때 처음으로 돌아갔음 */
 function stBgmWarm(){try{const a=sndEl.stbgm||(sndEl.stbgm=new Audio('st_audio/st_bgm.m4a'));if(a._warm)return;a._warm=1;a.preload='auto';if(!a.paused)return;a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{if(!a._want){a.pause();try{a.currentTime=STP.B0}catch(e){}}a.muted=muted}).catch(()=>{a.muted=muted;try{a.load()}catch(e){}})}catch(e){}}   /* RUSH 에 들어갈 때 브금을 미리 받아 둠(휴대폰은 틀기 전에는 받지 않아 첫 카운트에서 늦게 나왔음) */   // 브금은 조각에서 빼고 따로 틂. 끌 때는 0.12초에 걸쳐 줄임
 async function stSeq(parts,keep){for(let i=0;i<parts.length&&!stopAll;i++){const p=parts[i],nx=parts[i+1],src=p.src||stV(p.n),ws=p.m&&(STP.T[p.n]||STP.TB[p.n]),t0=performance.now();
